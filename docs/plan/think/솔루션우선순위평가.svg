@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="820" height="900" viewBox="0 0 820 900" xmlns="http://www.w3.org/2000/svg" font-family="'Malgun Gothic', sans-serif">
+  <!-- 배경 -->
+  <rect width="820" height="900" fill="#f9f9f9"/>
+
+  <!-- 제목 -->
+  <text x="410" y="30" text-anchor="middle" font-size="16" font-weight="bold">솔루션 우선순위 매트릭스</text>
+  <text x="410" y="48" text-anchor="middle" font-size="11" fill="#555">기준일 2026-12-04 · Phase 3/Step 2 · 팀원 9명 투표 · [팀 논의 / 검증 전 가설]</text>
+
+  <!-- 사분면 (가로 F, 세로 B, 경계 = 5표 기준선) -->
+  <rect x="110" y="60" width="252" height="253" fill="#ffcccc" opacity="0.3"/>
+  <rect x="362" y="60" width="308" height="253" fill="#ccffcc" opacity="0.3"/>
+  <rect x="110" y="313" width="252" height="207" fill="#ffffcc" opacity="0.3"/>
+  <rect x="362" y="313" width="308" height="207" fill="#cce5ff" opacity="0.3"/>
+
+  <!-- 사분면 이름 -->
+  <text x="236" y="282" text-anchor="middle" font-size="13" font-weight="bold">Bit Bets</text>
+  <text x="236" y="298" text-anchor="middle" font-size="11">전략적으로 걸어 볼 것</text>
+  <text x="516" y="282" text-anchor="middle" font-size="13" font-weight="bold">No Brainers</text>
+  <text x="516" y="298" text-anchor="middle" font-size="11">바로 할 것</text>
+  <text x="236" y="336" text-anchor="middle" font-size="13" font-weight="bold">Unwise</text>
+  <text x="236" y="352" text-anchor="middle" font-size="11">미루거나 접을 것</text>
+  <text x="516" y="336" text-anchor="middle" font-size="13" font-weight="bold">Utilities</text>
+  <text x="516" y="352" text-anchor="middle" font-size="11">여유 있을 때 할 것</text>
+
+  <!-- 5표 기준선 (4표와 5표 사이) -->
+  <line x1="362" y1="60" x2="362" y2="520" stroke="#888" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="110" y1="313" x2="670" y2="313" stroke="#888" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="366" y="72" font-size="10" fill="#555">F 5표 기준선</text>
+  <text x="666" y="308" text-anchor="end" font-size="10" fill="#555">B 5표 기준선</text>
+
+  <!-- 축 -->
+  <line x1="110" y1="520" x2="680" y2="520" stroke="#333" stroke-width="2"/>
+  <line x1="110" y1="520" x2="110" y2="55" stroke="#333" stroke-width="2"/>
+
+  <!-- 가로축 눈금 (F 득표, 1표 = 56) -->
+  <g font-size="10" text-anchor="middle" fill="#333">
+    <text x="110" y="536">0</text>
+    <text x="166" y="536">1</text>
+    <text x="222" y="536">2</text>
+    <text x="278" y="536">3</text>
+    <text x="334" y="536">4</text>
+    <text x="390" y="536">5</text>
+    <text x="446" y="536">6</text>
+    <text x="502" y="536">7</text>
+    <text x="558" y="536">8</text>
+    <text x="614" y="536">9</text>
+  </g>
+  <!-- 세로축 눈금 (B 득표, 1표 = 46) -->
+  <g font-size="10" text-anchor="end" fill="#333">
+    <text x="100" y="524">0</text>
+    <text x="100" y="478">1</text>
+    <text x="100" y="432">2</text>
+    <text x="100" y="386">3</text>
+    <text x="100" y="340">4</text>
+    <text x="100" y="294">5</text>
+    <text x="100" y="248">6</text>
+    <text x="100" y="202">7</text>
+    <text x="100" y="156">8</text>
+    <text x="100" y="110">9</text>
+  </g>
+
+  <!-- 축 이름 -->
+  <text x="390" y="560" text-anchor="middle" font-size="14">실현 가능성 (F 득표, 0 ~ 9표)</text>
+  <text x="50" y="290" text-anchor="middle" font-size="14" transform="rotate(-90, 50, 290)">비즈니스 가치 (B 득표, 0 ~ 9표)</text>
+
+  <!-- 후보 점: No Brainers -->
+  <circle cx="502" cy="106" r="8" fill="#2e8b57"/>
+  <text x="514" y="111" font-size="12" font-weight="bold">S01</text>
+
+  <!-- 후보 점: Bit Bets -->
+  <circle cx="110" cy="152" r="8" fill="#cc3333"/>
+  <text x="122" y="157" font-size="12" font-weight="bold">S02</text>
+
+  <!-- 후보 점: Utilities -->
+  <circle cx="614" cy="428" r="8" fill="#0066cc"/>
+  <text x="626" y="433" font-size="12" font-weight="bold">S03</text>
+  <circle cx="502" cy="520" r="7" fill="#0066cc"/>
+  <text x="502" y="506" text-anchor="middle" font-size="12" font-weight="bold">S05</text>
+
+  <!-- 후보 점: Unwise (표를 받은 후보) -->
+  <circle cx="110" cy="336" r="6" fill="#888"/>
+  <text x="120" y="340" font-size="11">S14</text>
+  <circle cx="110" cy="382" r="6" fill="#888"/>
+  <text x="120" y="386" font-size="11">S11</text>
+  <circle cx="110" cy="474" r="6" fill="#888"/>
+  <text x="120" y="478" font-size="11">S06</text>
+  <circle cx="334" cy="520" r="6" fill="#888"/>
+  <text x="334" y="507" text-anchor="middle" font-size="11">S21</text>
+
+  <!-- 후보 점: Unwise (B 0 · F 0 후보 13개, 원점에 겹쳐 글자가 겹치지 않게 조금씩 떼어 놓음) -->
+  <rect x="150" y="466" width="156" height="48" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3,3" rx="4"/>
+  <line x1="150" y1="514" x2="112" y2="519" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="228" y="461" text-anchor="middle" font-size="10" fill="#555">B 0 · F 0 후보 13개</text>
+  <g fill="#bbb">
+    <circle cx="160" cy="478" r="3"/>
+    <circle cx="190" cy="478" r="3"/>
+    <circle cx="220" cy="478" r="3"/>
+    <circle cx="250" cy="478" r="3"/>
+    <circle cx="280" cy="478" r="3"/>
+    <circle cx="160" cy="492" r="3"/>
+    <circle cx="190" cy="492" r="3"/>
+    <circle cx="220" cy="492" r="3"/>
+    <circle cx="250" cy="492" r="3"/>
+    <circle cx="280" cy="492" r="3"/>
+    <circle cx="160" cy="506" r="3"/>
+    <circle cx="190" cy="506" r="3"/>
+    <circle cx="220" cy="506" r="3"/>
+  </g>
+  <g font-size="9.5" fill="#444">
+    <text x="165" y="481">S04</text>
+    <text x="195" y="481">S07</text>
+    <text x="225" y="481">S08</text>
+    <text x="255" y="481">S09</text>
+    <text x="285" y="481">S10</text>
+    <text x="165" y="495">S12</text>
+    <text x="195" y="495">S13</text>
+    <text x="225" y="495">S15</text>
+    <text x="255" y="495">S16</text>
+    <text x="285" y="495">S17</text>
+    <text x="165" y="509">S18</text>
+    <text x="195" y="509">S19</text>
+    <text x="225" y="509">S20</text>
+  </g>
+
+  <!-- 읽는 법 -->
+  <text x="40" y="590" font-size="11" fill="#333">· 점 위치: 가로 = F(실현 가능성) 득표, 세로 = B(비즈니스 가치) 득표. 한 축 최대 9표(9명 × 1표)</text>
+  <text x="40" y="606" font-size="11" fill="#333">· 점선 = 5표 기준선. 5표 이상(9명 중 과반)이면 높음, 4표 이하면 낮음</text>
+  <text x="40" y="622" font-size="11" fill="#333">· 점선 상자 안 13개는 모두 B 0 · F 0(원점)이며, 글자가 겹치지 않게 조금씩 떼어 놓음</text>
+
+  <!-- 범례 -->
+  <text x="40" y="652" font-size="12" font-weight="bold">범례 (후보 ID: 후보 이름, B 득표 / F 득표)</text>
+  <g font-size="11" fill="#222">
+    <text x="40" y="674">S01: 원하는 큰 선물을 조각으로 나눠 각자 사기 (B 9, F 7)</text>
+    <text x="40" y="692">S02: 모임 생일 순번 선물 (생일 계) (B 8, F 0)</text>
+    <text x="40" y="710">S03: 가격 대신 크기 칸으로 보여 주는 위시 카드 (B 2, F 9)</text>
+    <text x="40" y="728">S04: 비싼 물건 써 보기 기간 선물 (B 0, F 0)</text>
+    <text x="40" y="746">S05: "내가 줄게" 표시로 겹침 막기 (B 0, F 7)</text>
+    <text x="40" y="764">S06: 생일 주인공이 큰 몫을 내고 친구는 평소 금액만 (B 1, F 0)</text>
+    <text x="40" y="782">S07: 모자란 금액을 브랜드가 채우는 생일 (B 0, F 0)</text>
+    <text x="40" y="800">S08: 금액을 감춘 함께 보태기 (B 0, F 0)</text>
+    <text x="40" y="818">S09: 두 사람이 번갈아 한 번 크게 선물하기 (B 0, F 0)</text>
+    <text x="40" y="836">S10: 같은 달 생일자 전국 함께 사기 (B 0, F 0)</text>
+    <text x="40" y="854">S11: 원하는 바로 그 물건을 평소 금액까지 싸게 찾기 (B 3, F 0)</text>
+    <text x="430" y="674">S12: 주고받은 선물 균형 장부 (B 0, F 0)</text>
+    <text x="430" y="692">S13: 모임이 함께 갖고 돌려 쓰는 물건 (B 0, F 0)</text>
+    <text x="430" y="710">S14: 받은 선물 합쳐 원하는 선물로 바꾸기 (B 4, F 0)</text>
+    <text x="430" y="728">S15: 친구 응원 도장으로 열리는 생일 할인 (B 0, F 0)</text>
+    <text x="430" y="746">S16: 직접 산 뒤에 축하하며 보태는 선물 (B 0, F 0)</text>
+    <text x="430" y="764">S17: 부탁 대신 질문 카드 (B 0, F 0)</text>
+    <text x="430" y="782">S18: 친구들이 몰래 알려 주는 편안한 선물 크기 (B 0, F 0)</text>
+    <text x="430" y="800">S19: 평소 금액 자 눈금 (B 0, F 0)</text>
+    <text x="430" y="818">S20: 올해의 큰마음 담당 추첨 (B 0, F 0)</text>
+    <text x="430" y="836">S21: 생일 2주 전 위시 카드 자동 도착 (B 0, F 4)</text>
+  </g>
+  <g font-size="10" fill="#555">
+    <circle cx="436" cy="858" r="5" fill="#2e8b57"/><text x="445" y="862">No Brainers</text>
+    <circle cx="526" cy="858" r="5" fill="#cc3333"/><text x="535" y="862">Bit Bets</text>
+    <circle cx="596" cy="858" r="5" fill="#0066cc"/><text x="605" y="862">Utilities</text>
+    <circle cx="664" cy="858" r="5" fill="#888"/><text x="673" y="862">Unwise</text>
+  </g>
+  <text x="40" y="886" font-size="10" fill="#777">선물 펀딩(여럿이 금액을 보태는 방식)을 전제로 하지 않음. 실제 고객 검증 전 팀원 투표 결과임</text>
+</svg>
