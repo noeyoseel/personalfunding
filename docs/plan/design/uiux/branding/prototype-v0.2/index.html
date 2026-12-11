@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>wishmoa. 프로토타입 v0.2</title>
+  <!-- wishmoa 개인 시안 프로토타입 v0.2 (2026-12-11, 팀 합의 전). v0.1(../prototype/)은 그대로 둠.
+       v0.2: 디자인은 v0.1 그대로. 기획 문서(PRD_20261209.md, uiux_20261209.md)와 맞추고 화면 사이 상태를 하나로 이음.
+       팀 프로토타입과 데이터 저장소에는 연결하지 않음. 모든 입력은 이 브라우저 탭 안에서만 쓰이고 새로 고치면 사라짐 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'], en: ['"Plus Jakarta Sans"', 'Pretendard', 'sans-serif'] },
+          colors: {
+            paper: '#FFF7F5', line: '#EADFDB', soft: '#FDECE9', peach: '#F8C4BC',
+            rosy: '#F4978E', press: '#E8857B', accent: '#9E4A43',
+            ink: '#34312E', ink2: '#6B655F', ink3: '#7A746E', err: '#9C2C6B',
+          },
+          borderRadius: { s: '2px', m: '6px', l: '12px', xl2: '20px' },
+        },
+      },
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .btn { @apply inline-flex w-full items-center justify-center gap-2 h-[52px] rounded-m text-[17px] font-bold transition-colors; }
+      .btn-primary { @apply btn bg-rosy text-ink hover:bg-press; }
+      .btn-primary:disabled { @apply bg-[#EEEBE7] text-[#9A948E] cursor-not-allowed; }
+      .btn-dark { @apply btn bg-ink text-white hover:bg-[#4A4642]; }
+      .btn-line { @apply btn bg-white border border-line text-ink hover:bg-paper; }
+      .btn-text { @apply inline-flex items-center justify-center gap-1 min-h-[44px] px-2 text-[15px] font-semibold text-ink2 underline underline-offset-4 decoration-line hover:text-ink; }
+      .label { @apply block text-[14px] font-semibold text-ink mb-2; }
+      .field { @apply w-full h-[52px] px-4 rounded-m border border-line bg-white text-[17px] text-ink placeholder:text-ink3 focus:outline-none focus:border-ink focus:ring-0; }
+      .hint { @apply mt-2 text-[13px] text-ink2 leading-relaxed; }
+      .error { @apply mt-2 text-[13px] text-err font-medium; }
+      .title { @apply text-[24px] leading-[1.35] font-bold tracking-tight; }
+      .sub { @apply mt-2 text-[15px] text-ink2 leading-relaxed; }
+      .card { @apply bg-white border border-line rounded-xl2; }
+      .option { @apply flex items-start gap-3 w-full text-left p-4 rounded-l border border-line bg-white cursor-pointer; }
+      .option.on { @apply border-ink bg-soft; }
+      .chip { @apply h-14 rounded-m border border-line bg-white flex flex-col items-center justify-center text-[16px] font-semibold leading-tight; }
+      .chip.on { @apply border-ink bg-soft; }
+      .notice { @apply rounded-l bg-soft border border-peach p-4 text-[14px] leading-relaxed; }
+      .check { @apply flex items-start gap-3 min-h-[44px] text-[14px] leading-relaxed cursor-pointer; }
+      .demo-btn { @apply w-full text-left px-3 py-1 rounded-m hover:bg-white/70 min-h-[32px] text-ink2; }
+    }
+  </style>
+  <style>
+    html, body { height: 100%; }
+    body { word-break: keep-all; letter-spacing: -0.01em; }
+    .mesh {
+      background:
+        radial-gradient(60% 50% at 90% 10%, rgba(248,196,188,.55) 0%, rgba(248,196,188,0) 70%),
+        radial-gradient(50% 40% at 0% 100%, rgba(253,236,233,.9) 0%, rgba(253,236,233,0) 70%),
+        #FFF7F5;
+    }
+    .glass {
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(234,223,219,.9);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 8px 24px -12px rgba(158,74,67,.18);
+    }
+    .chip.on .tag { color: #34312E; }
+    .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #B9B0AA; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; }
+    .option.on .radio { border-color: #34312E; }
+    .option.on .radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #34312E; }
+    .check input { width: 20px; height: 20px; margin-top: 1px; accent-color: #34312E; flex-shrink: 0; }
+    .check input:disabled + span { color: #9A948E; }
+    .field.bad { border-color: #9C2C6B; }
+
+    [data-screen] { display: none; }
+    [data-screen].active { display: flex; animation: enter .28s cubic-bezier(.16,1,.3,1); }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .sheet-wrap { position: absolute; inset: 0; z-index: 30; display: none; }
+    .sheet-wrap.open { display: block; }
+    .sheet-dim { position: absolute; inset: 0; background: rgba(52,49,46,.38); animation: fade .2s ease; }
+    .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 12px 20px 24px; animation: up .28s cubic-bezier(.16,1,.3,1); }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes up { from { transform: translateY(24px); opacity: 0; } }
+
+    .toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 40; background: #34312E; color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 6px; max-width: calc(100% - 40px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .toast.show { opacity: 1; }
+
+    .float { animation: float 9s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+    a:focus-visible, button:focus-visible, label:focus-within { outline: 2px solid #34312E; outline-offset: 2px; }
+    .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .scroll::-webkit-scrollbar { display: none; }
+
+    @media (min-width: 900px) {
+      .device { width: 390px; height: min(844px, calc(100vh - 64px)); border-radius: 44px; border: 10px solid #34312E; box-shadow: 0 40px 80px -40px rgba(158,74,67,.45); }
+    }
+    @media (max-width: 899px) {
+      .device { width: 100%; height: 100dvh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-screen].active, .sheet, .sheet-dim, .float { animation: none; }
+    }
+  </style>
+</head>
+<body class="mesh text-ink font-sans antialiased">
+
+<div class="min-h-[100dvh] min-[900px]:flex min-[900px]:items-center min-[900px]:justify-center min-[900px]:gap-16 min-[900px]:py-8">
+
+  <!-- 시연 영역 (실제 서비스 화면 아님) -->
+  <aside class="hidden min-[900px]:block w-[260px] shrink-0 max-h-[calc(100dvh-64px)] overflow-y-auto scroll" aria-label="시연 도구">
+    <img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="120" height="25" class="h-6 w-auto">
+    <p class="mt-3 text-[14px] text-ink2 leading-relaxed">개인 시안 프로토타입 v0.2예요. 화면 안 버튼으로 이동하거나, 아래 목록에서 바로 가 보세요.</p>
+    <nav id="screenNav" class="mt-6 space-y-4 text-[14px]"></nav>
+    <div class="demo-tools mt-6 text-[14px]"></div>
+    <p class="mt-6 text-[12px] text-ink3 leading-relaxed">입력한 내용은 이 탭 안에서만 쓰이고 새로 고치면 사라져요. 송금, 카카오 로그인, 공유는 흉내만 내요.</p>
+  </aside>
+
+  <div class="device relative mx-auto min-[900px]:mx-0 bg-paper overflow-hidden flex flex-col" id="device">
+
+    <button id="navToggle" class="min-[900px]:hidden absolute right-2 top-0 z-20 glass h-11 px-3 rounded-l text-[13px] font-semibold flex items-center gap-1.5" aria-label="화면 목록 열기">
+      <iconify-icon icon="solar:list-linear" width="18" aria-hidden="true"></iconify-icon>화면 목록
+    </button>
+
+    <!-- ========== 주인공 ========== -->
+
+    <!-- 00 로그인 -->
+    <section data-screen="s00" data-title="00 로그인" data-group="주인공" class="mesh flex-col h-full">
+      <div class="flex-1 flex flex-col justify-center px-6">
+        <img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="160" height="33" class="h-8 w-auto self-start">
+        <h1 class="mt-10 text-[34px] leading-[1.2] font-bold tracking-tight">마음을 모아,<br>원하는 선물로<span class="font-en text-rosy">.</span></h1>
+        <p class="mt-4 text-[16px] text-ink2">친구들과 함께 만드는 나만의 생일 선물.</p>
+        <div class="relative mt-12 h-[120px]" aria-hidden="true">
+          <div class="float glass absolute left-0 top-0 rounded-l px-4 py-3 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-soft grid place-items-center"><iconify-icon icon="solar:gift-linear" width="18" class="text-accent"></iconify-icon></span>
+            <p class="text-[14px] font-semibold leading-tight">갖고 싶은 선물 하나를<br>친구들과 함께 채워요</p>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 pb-8 space-y-3">
+        <button class="btn bg-[#FEE500] text-[#191919] hover:bg-[#F4DC00]" id="loginBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.3 4.6 6.72l-.94 3.44c-.08.3.26.54.52.37l4.1-2.7c.56.07 1.13.11 1.72.11 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>
+          카카오로 시작하기
+        </button>
+        <button class="btn-text w-full" data-go="s15">친구가 보낸 링크로 왔어요</button>
+      </div>
+    </section>
+
+    <!-- 01 시작하기 -->
+    <section data-screen="s01" data-title="01 시작하기" data-group="주인공" class="flex-col h-full">
+      <div class="flex-1 scroll px-6 pt-16">
+        <p class="text-[14px] text-accent font-medium">민지 님, 반가워요</p>
+        <h2 class="mt-2 text-[28px] leading-[1.3] font-bold tracking-tight">이번 생일엔<br>원하는 선물을 받아 봐요</h2>
+        <ol class="mt-10 space-y-3">
+          <li class="card p-5 flex gap-4"><span class="font-en text-[22px] font-semibold text-peach leading-none mt-0.5">01</span><div><p class="font-bold">갖고 싶은 선물을 올려요</p><p class="text-[14px] text-ink2 mt-1">사진, 이름, 함께할 친구 수를 정해요.</p></div></li>
+          <li class="card p-5 flex gap-4"><span class="font-en text-[22px] font-semibold text-peach leading-none mt-0.5">02</span><div><p class="font-bold">단톡방에 링크를 보내요</p><p class="text-[14px] text-ink2 mt-1">친구들은 앱 설치 없이 바로 열어요.</p></div></li>
+          <li class="card p-5 flex gap-4"><span class="font-en text-[22px] font-semibold text-peach leading-none mt-0.5">03</span><div><p class="font-bold">친구들이 형편대로 보태요</p><p class="text-[14px] text-ink2 mt-1">돈은 내 통장으로 바로 와요.</p></div></li>
+        </ol>
+      </div>
+      <div class="px-6 pb-8 pt-4"><button class="btn-primary" data-go="s02">선물 올리러 가기<iconify-icon icon="solar:arrow-right-linear" width="20" aria-hidden="true"></iconify-icon></button></div>
+    </section>
+
+    <!-- 02 선물 올리기 1/7 -->
+    <section data-screen="s02" data-title="02 선물 올리기" data-group="주인공" data-step="1" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">갖고 싶은 선물을<br>알려 주세요</h2>
+        <button id="photoBox" class="mt-6 w-full aspect-[4/3] rounded-xl2 border border-dashed border-peach bg-soft grid place-items-center text-center" aria-label="선물 사진 고르기 (시연)">
+          <span id="photoEmpty"><iconify-icon icon="solar:camera-linear" width="32" class="text-accent" aria-hidden="true"></iconify-icon><span class="block mt-2 text-[14px] text-ink2">선물 사진 올리기</span></span>
+          <span id="photoFilled" class="hidden"><iconify-icon icon="solar:gift-linear" width="44" class="text-rosy" aria-hidden="true"></iconify-icon><span class="block mt-2 text-[13px] text-ink3">사진을 올렸어요 (시연, 다시 누르면 지워요)</span></span>
+        </button>
+        <div class="mt-6"><label class="label" for="giftName">선물 이름</label><input id="giftName" class="field" value="무선 이어폰" maxlength="40"><p class="error hidden" data-err="giftName">이 칸을 채워 주세요.</p></div>
+        <div class="mt-5"><label class="label" for="giftPrice">가격</label><div class="relative"><input id="giftPrice" class="field pr-10 text-right font-semibold" inputmode="numeric" value="180,000"><span class="absolute right-4 top-1/2 -translate-y-1/2 text-ink2">원</span></div><p class="error hidden" data-err="giftPrice">이 칸을 채워 주세요.</p></div>
+        <div class="mt-5"><label class="label" for="giftUrl">쇼핑몰 주소</label><input id="giftUrl" class="field" placeholder="https://" inputmode="url"><p class="hint">직접 찍은 사진이나 쇼핑몰 주소를 붙여 주세요. 둘 중 하나는 꼭 필요해요.</p><p class="error hidden" data-err="giftMedia">사진이나 쇼핑몰 주소 중 하나는 꼭 넣어 주세요.</p></div>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" data-next="s03">다음</button></div>
+    </section>
+
+    <!-- 03 목표 금액 2/7 -->
+    <section data-screen="s03" data-title="03 목표 금액" data-group="주인공" data-step="2" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">얼마를 모으면<br>선물을 살 수 있나요?</h2>
+        <p class="sub">선물 가격이 미리 채워져 있어요. 배송비 등을 더해도 괜찮아요.</p>
+        <div class="mt-8"><label class="label" for="target">목표 금액</label>
+          <div class="relative"><input id="target" class="field pr-10 text-right font-semibold" inputmode="numeric" value="180,000"><span class="absolute right-4 top-1/2 -translate-y-1/2 text-ink2">원</span></div>
+          <p class="hint">5만 원 이상, 100만 원까지 열 수 있어요 (시범 운영).</p>
+          <p class="error hidden" data-err="target"></p>
+        </div>
+        <div class="notice mt-6 flex gap-3"><iconify-icon icon="solar:eye-closed-linear" width="20" class="text-accent shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><p>목표 금액은 친구 화면에 보이지 않아요. 나만 볼 수 있어요.</p></div>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" data-next="s04">다음</button></div>
+    </section>
+
+    <!-- 04 함께할 인원 3/7 -->
+    <section data-screen="s04" data-title="04 함께할 인원" data-group="주인공" data-step="3" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">몇 명의 친구와<br>함께할까요?</h2>
+        <p class="sub">단톡방 인원을 생각해 보세요. 1 ~ 50명까지 정할 수 있어요.</p>
+        <div class="mt-8 card p-5 flex items-center justify-between">
+          <button class="w-11 h-11 grid place-items-center rounded-m border border-line disabled:opacity-40" id="pMinus" aria-label="한 명 줄이기"><iconify-icon icon="solar:minus-circle-linear" width="22" aria-hidden="true"></iconify-icon></button>
+          <p class="text-[32px] font-bold tracking-tight" aria-live="polite"><span id="people">6</span><span class="text-[18px] font-semibold text-ink2 ml-1">명</span></p>
+          <button class="w-11 h-11 grid place-items-center rounded-m border border-line disabled:opacity-40" id="pPlus" aria-label="한 명 늘리기"><iconify-icon icon="solar:add-circle-linear" width="22" aria-hidden="true"></iconify-icon></button>
+        </div>
+        <div class="mt-4 rounded-xl2 bg-rosy p-6">
+          <p class="text-[14px] font-medium">한 사람 몫</p>
+          <p class="mt-1 text-[30px] font-bold tracking-tight">약 <span data-bind="share">3만</span> 원</p>
+          <p class="mt-2 text-[13px] leading-relaxed">이 금액은 나만 봐요. 친구 화면에는 추천 금액 버튼 <span data-bind="recoList">1만 · 2만 · 3만 원</span>으로만 보여요.</p>
+        </div>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" data-next="s05">다음</button></div>
+    </section>
+
+    <!-- 05 받을 곳 4/7 -->
+    <section data-screen="s05" data-title="05 받을 곳" data-group="주인공" data-step="4" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">친구들이 어디로<br>보내면 될까요?</h2>
+        <p class="sub">돈은 내 통장으로 바로 와요. wishmoa는 돈을 맡지 않아요.</p>
+        <div class="mt-6 space-y-3" role="radiogroup" aria-label="받을 곳">
+          <button class="option on" data-recv="link" role="radio" aria-checked="true"><span class="radio"></span><span><span class="block font-bold">송금 앱 링크</span><span class="block text-[14px] text-ink2 mt-0.5">토스, 카카오페이 같은 송금 앱의 내 링크</span></span></button>
+          <button class="option" data-recv="account" role="radio" aria-checked="false"><span class="radio"></span><span><span class="block font-bold">계좌번호</span><span class="block text-[14px] text-ink2 mt-0.5">송금 앱을 쓸 수 없을 때</span></span></button>
+        </div>
+        <div id="recvLink" class="mt-6">
+          <label class="label" for="payLink">송금 앱의 "나에게 보내기" 링크</label><input id="payLink" class="field" value="https://송금앱.예시/minji"><p class="hint">예시 주소예요. 실제 정보를 넣지 마세요.</p><p class="error hidden" data-err="payLink">송금 앱의 '나에게 보내기' 링크를 붙여 주세요.</p>
+          <button class="btn-line mt-4 h-11 text-[15px]" id="openLink">직접 열어 보기 (시연)<iconify-icon icon="solar:arrow-right-up-linear" width="16" aria-hidden="true"></iconify-icon></button>
+          <label class="check mt-3"><input type="checkbox" id="linkChecked" disabled><span>내 이름이 받는 사람으로 나오는 것을 확인했어요</span></label>
+          <p class="error hidden" data-err="linkChecked">직접 열어서 확인해 주세요.</p>
+        </div>
+        <div id="recvAccount" class="mt-6 hidden space-y-4">
+          <div><label class="label" for="bank">은행</label><input id="bank" class="field" value="예시은행"><p class="error hidden" data-err="bank">이 칸을 채워 주세요.</p></div>
+          <div><label class="label" for="accNo">계좌번호</label><input id="accNo" class="field" value="000-0000-0000" inputmode="numeric"><p class="hint">예시 번호예요. 실제 계좌번호를 넣지 마세요.</p><p class="error hidden" data-err="accNo">이 칸을 채워 주세요.</p></div>
+          <div><label class="label" for="accName">받는 사람 이름</label><input id="accName" class="field" value="김민지"><p class="hint">친구가 송금 앱에서 견줘 볼 이름이에요.</p><p class="error hidden" data-err="accName">이 칸을 채워 주세요.</p></div>
+        </div>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" data-next="s07">다음</button></div>
+    </section>
+
+    <!-- 07 모자랄 때 남을 때 5/7 -->
+    <section data-screen="s07" data-title="07 모자랄 때, 남을 때" data-group="주인공" data-step="5" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">미리 정해 두면<br>어색할 일이 없어요</h2>
+        <p class="mt-8 text-[15px] font-bold">목표보다 모자라면</p>
+        <div class="mt-3 space-y-2" role="radiogroup" aria-label="모자랄 때" data-rule="short">
+          <button class="option" role="radio" aria-checked="false" data-val="fill"><span class="radio"></span><span class="text-[15px]">남은 금액은 내가 채워서 원래 선물을 살게요</span></button>
+          <button class="option" role="radio" aria-checked="false" data-val="swap"><span class="radio"></span><span class="text-[15px]">모인 만큼에 맞는 다른 선물로 바꾸고 마무리 카드에 알릴게요</span></button>
+        </div>
+        <p class="mt-7 text-[15px] font-bold">목표보다 남으면</p>
+        <div class="mt-3 space-y-2" role="radiogroup" aria-label="남을 때" data-rule="over">
+          <button class="option" role="radio" aria-checked="false" data-val="use"><span class="radio"></span><span class="text-[15px]">선물에 같이 쓸게요 (옵션, 배송비 등)</span></button>
+          <button class="option" role="radio" aria-checked="false" data-val="return"><span class="radio"></span><span class="text-[15px]">남은 돈은 내가 친구들에게 직접 돌려줄게요</span></button>
+        </div>
+        <p class="hint mt-5">고른 내용은 친구 화면에 한 줄로 보여요. 연 뒤에는 바꿀 수 없어요.</p>
+        <p id="ruleErr" class="error">두 가지 모두 골라 주세요.</p>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" id="ruleNext" data-next="s08" disabled>다음</button></div>
+    </section>
+
+    <!-- 08 생일 마감 6/7 -->
+    <section data-screen="s08" data-title="08 생일, 마감" data-group="주인공" data-step="6" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">생일과 마감을<br>알려 주세요</h2>
+        <div class="mt-8"><label class="label" for="bday">생일</label><input id="bday" type="date" class="field"><p class="hint">생일 30일 전부터 열 수 있어요.</p><p class="error hidden" data-err="bday"></p></div>
+        <div class="mt-5"><label class="label" for="deadline">마감</label><input id="deadline" type="datetime-local" class="field"><p class="hint">생일 전날 밤으로 맞춰 뒀어요. 바꿔도 괜찮아요. 연 뒤에는 바꿀 수 없어요.</p><p class="error hidden" data-err="deadline">마감 시각은 지금보다 뒤로 정해 주세요.</p></div>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" data-next="s09">다음</button></div>
+    </section>
+
+    <!-- 09 마지막 확인 7/7 -->
+    <section data-screen="s09" data-title="09 마지막 확인" data-group="주인공" data-step="7" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">이대로 펀딩을 열까요?</h2>
+        <dl class="mt-6 card divide-y divide-line text-[15px]" id="summary">
+          <div class="flex justify-between gap-3 px-5 py-4"><dt class="text-ink2 shrink-0">선물</dt><dd class="text-right"><span class="font-semibold block" data-bind="giftName"></span><span class="text-[13px] text-ink2 block" data-bind="giftMeta"></span><button class="text-[13px] text-accent underline underline-offset-2 min-h-[32px]" data-edit="s02">고치기</button></dd></div>
+          <div class="flex justify-between gap-3 px-5 py-4"><dt class="text-ink2 shrink-0">목표 금액</dt><dd class="text-right"><span class="font-semibold block" data-bind="target"></span><button class="text-[13px] text-accent underline underline-offset-2 min-h-[32px]" data-edit="s03">고치기</button></dd></div>
+          <div class="flex justify-between gap-3 px-5 py-4"><dt class="text-ink2 shrink-0">함께할 친구</dt><dd class="text-right"><span class="font-semibold block" data-bind="peopleShare"></span><button class="text-[13px] text-accent underline underline-offset-2 min-h-[32px]" data-edit="s04">고치기</button></dd></div>
+          <div class="flex justify-between gap-3 px-5 py-4"><dt class="text-ink2 shrink-0">받을 곳</dt><dd class="text-right"><span class="font-semibold block" data-bind="recvSummary"></span><button class="text-[13px] text-accent underline underline-offset-2 min-h-[32px]" data-edit="s05">고치기</button></dd></div>
+          <div class="flex justify-between gap-3 px-5 py-4"><dt class="text-ink2 shrink-0">기준</dt><dd class="text-right"><span class="font-semibold block" data-bind="ruleShortMine"></span><span class="font-semibold block" data-bind="ruleOverMine"></span><button class="text-[13px] text-accent underline underline-offset-2 min-h-[32px]" data-edit="s07">고치기</button></dd></div>
+          <div class="flex justify-between gap-3 px-5 py-4"><dt class="text-ink2 shrink-0">마감</dt><dd class="text-right"><span class="font-semibold block" data-bind="deadline"></span><span class="text-[13px] text-ink2 block">생일 <span data-bind="bday"></span></span><button class="text-[13px] text-accent underline underline-offset-2 min-h-[32px]" data-edit="s08">고치기</button></dd></div>
+        </dl>
+        <div class="mt-4 grid grid-cols-2 gap-2 text-[14px]">
+          <div class="rounded-l bg-white border border-line p-4"><p class="font-bold">친구에게 보여요</p><ul class="mt-2 space-y-1 text-ink2"><li>선물과 마감</li><li>추천 금액</li><li>모자랄 때, 남을 때</li><li>받을 곳 (보태기를 누른 뒤)</li></ul></div>
+          <div class="rounded-l bg-soft border border-peach p-4"><p class="font-bold">친구에게 안 보여요</p><ul class="mt-2 space-y-1 text-ink2"><li>선물 가격</li><li>목표 금액</li><li>한 사람 몫</li><li>친구별 금액</li></ul></div>
+        </div>
+        <p class="hint mt-4">연 뒤에는 선물 정보와 목표 금액을 고칠 수 없어요.</p>
+        <label class="check mt-2"><input type="checkbox" id="ruleAgree"><span>고른 기준은 내가 직접 지켜요. wishmoa는 돈을 맡지 않아요.</span></label>
+        <p class="error hidden" data-err="open"></p>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" id="openBtn" disabled>펀딩 열기</button></div>
+    </section>
+
+    <!-- 10 초대 알리기 -->
+    <section data-screen="s10" data-title="10 초대 알리기" data-group="주인공" class="flex-col h-full">
+      <div class="flex-1 scroll px-6 pt-16 pb-6">
+        <p class="text-[14px] text-accent font-medium flex items-center gap-1.5"><iconify-icon icon="solar:check-circle-bold" width="18" aria-hidden="true"></iconify-icon>펀딩을 열었어요</p>
+        <h2 class="title mt-2">이제 단톡방에<br>링크를 보내 볼까요?</h2>
+        <div class="mt-8 rounded-xl2 bg-[#F3E9E5] p-5">
+          <p class="text-[12px] text-ink3 mb-2">단톡방에 이렇게 보여요</p>
+          <div class="bg-white rounded-l border border-line p-4">
+            <img src="../wishmoa-logoA_20261211.svg" alt="" width="64" height="13" class="h-[13px] w-auto">
+            <p class="mt-3 text-[17px] font-bold tracking-tight">민지 님의 생일 선물</p>
+            <p class="text-[14px] text-ink2"><span data-bind="giftName"></span>, 함께 채워 주세요</p>
+            <p class="text-[13px] text-ink3 mt-1">못 보태도 괜찮아요.</p>
+            <p class="mt-3 h-10 rounded-m bg-soft grid place-items-center text-[14px] font-semibold">선물 카드 열기</p>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 pb-8 space-y-2">
+        <button class="btn bg-[#FEE500] text-[#191919] hover:bg-[#F4DC00]" data-sheet="share">카카오톡으로 보내기</button>
+        <button class="btn-line" data-toast="링크를 복사했어요. 친한 친구들에게만 보내 주세요."><iconify-icon icon="solar:copy-linear" width="18" aria-hidden="true"></iconify-icon>링크 복사</button>
+        <button class="btn-text w-full" data-go="s11">내 펀딩 보기</button>
+      </div>
+    </section>
+
+    <!-- 11 내 펀딩 -->
+    <section data-screen="s11" data-title="11 내 펀딩" data-group="주인공" class="flex-col h-full">
+      <div class="flex-1 scroll pb-6">
+        <div class="px-6 pt-14 pb-6 bg-white border-b border-line">
+          <div class="flex items-center justify-between"><img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="80" height="17" class="h-[17px] w-auto"><span class="text-[13px] font-semibold text-accent" data-bind="dday"></span></div>
+          <div class="mt-6 flex gap-4 items-center">
+            <div class="w-20 h-20 rounded-l bg-soft grid place-items-center shrink-0"><iconify-icon icon="solar:gift-linear" width="32" class="text-rosy" aria-hidden="true"></iconify-icon></div>
+            <div><p class="text-[13px] text-ink2" data-bind="myStatus">내 펀딩</p><p class="text-[20px] font-bold tracking-tight" data-bind="giftName"></p><p class="text-[13px] text-ink2"><span data-bind="deadline"></span>까지</p></div>
+          </div>
+        </div>
+        <div class="px-6 pt-6">
+          <div class="rounded-xl2 bg-ink text-white p-5">
+            <p class="text-[13px] text-white/70">친구들이 알려 온 금액</p>
+            <p class="mt-1 text-[28px] font-bold tracking-tight" data-bind="total"></p>
+            <p class="mt-2 text-[13px] text-white/70 leading-relaxed">친구가 "보냈어요"로 알려 준 금액의 합이에요. wishmoa는 실제 입금을 확인하지 않아요. 통장과 맞춰 봐 주세요.</p>
+          </div>
+          <!-- 진행 중: 별명만 -->
+          <div id="myOpen">
+            <p class="mt-7 text-[15px] font-bold flex items-center gap-1.5"><iconify-icon icon="solar:bell-linear" width="18" class="text-accent" aria-hidden="true"></iconify-icon>보냈다고 알려 온 친구</p>
+            <ul class="mt-3 card divide-y divide-line text-[15px]" id="nameList"></ul>
+            <p class="hint">친구별 금액은 펀딩이 끝난 뒤 통장과 맞춰 볼 때 보여요.</p>
+            <div class="notice mt-5"><p class="font-bold">미리 정한 기준</p><p class="mt-1" data-bind="ruleShortMine"></p><p data-bind="ruleOverMine"></p></div>
+          </div>
+          <!-- 끝난 뒤: 통장과 맞춰 보기 (읽기만) -->
+          <div id="myEnded" class="hidden">
+            <div class="notice mt-5"><p class="font-bold">미리 정한 기준</p><p class="mt-1" data-bind="ruleResult"></p></div>
+            <p class="mt-7 text-[15px] font-bold">통장과 맞춰 보기</p>
+            <p class="hint mt-1">친구가 알린 금액을 통장 입금과 견줘 보세요. 이 목록은 나만 봐요.</p>
+            <ul class="mt-3 card divide-y divide-line text-[15px]" id="amountList"></ul>
+            <p class="hint">금액 고치기, 입금 더하기는 이 시안에 아직 없어요.</p>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 pb-8 space-y-2" id="myOpenActions">
+        <button class="btn-line" data-go="s10">초대 다시 알리기</button>
+        <button class="btn-text w-full" id="demoCloseInline">(시연) 마감 시각이 지난 상태로 보기</button>
+      </div>
+      <div class="px-6 pb-8 hidden" id="myEndedActions"><button class="btn-primary" data-sheet="done">다 받았어요</button></div>
+    </section>
+
+    <!-- 13 마무리 -->
+    <section data-screen="s13" data-title="13 마무리" data-group="주인공" class="flex-col h-full">
+      <div class="flex-1 scroll px-6 pt-16 pb-6">
+        <p class="text-[14px] text-accent font-medium" data-bind="endTitle">펀딩이 끝났어요</p>
+        <h2 class="title mt-2">받기를 마무리했어요</h2>
+        <p class="sub">계좌 정보(송금 앱 링크, 계좌번호)를 지웠어요.</p>
+        <div class="mt-8 card p-5">
+          <div class="flex justify-between text-[15px]"><span class="text-ink2">알려 온 금액</span><span class="font-bold" data-bind="total"></span></div>
+          <div class="flex justify-between text-[15px] mt-3"><span class="text-ink2">함께한 친구</span><span class="font-bold" data-bind="reportCount"></span></div>
+        </div>
+        <div class="notice mt-4"><p class="font-bold">미리 정한 기준</p><p class="mt-1" data-bind="ruleResult"></p></div>
+        <p class="hint mt-4">선물을 샀다면 친구들에게 고마운 마음을 전해 보세요.</p>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-primary" data-go="s14">고마움 카드 만들기</button></div>
+    </section>
+
+    <!-- 14 마무리 카드 -->
+    <section data-screen="s14" data-title="14 고마움 카드" data-group="주인공" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-6 pt-4 pb-6">
+        <h2 class="title">고마운 마음을<br>카드에 담아 보세요</h2>
+        <div class="mt-6 rounded-xl2 bg-ink p-6 overflow-hidden">
+          <div class="bg-paper rounded-l p-5 rotate-[-2deg]">
+            <img src="../wishmoa-logoA_20261211.svg" alt="" width="64" height="13" class="h-[13px] w-auto">
+            <p class="mt-3 text-[13px] text-ink2" data-bind="giftName"></p>
+            <p id="cardPreview" class="mt-1 text-[18px] font-bold tracking-tight leading-snug break-keep"></p>
+            <p class="mt-2 text-[13px] text-accent hidden" id="cardSwap">모인 만큼에 맞는 선물로 바꿨어요.</p>
+            <p class="mt-3 text-[13px] text-ink2">민지 드림</p>
+          </div>
+        </div>
+        <p class="mt-6 text-[15px] font-bold">인사 고르기</p>
+        <div class="mt-3 space-y-2" role="radiogroup" aria-label="인사 고르기" id="greetings">
+          <button class="option on" role="radio" aria-checked="true" data-greet="덕분에 갖고 싶던 선물을 받았어! 정말 고마워"><span class="radio"></span><span class="text-[15px]">덕분에 갖고 싶던 선물을 받았어! 정말 고마워</span></button>
+          <button class="option" role="radio" aria-checked="false" data-greet="보태 준 마음 하나하나 잘 받았어. 고마워!"><span class="radio"></span><span class="text-[15px]">보태 준 마음 하나하나 잘 받았어. 고마워!</span></button>
+          <button class="option" role="radio" aria-checked="false" data-greet="너희 덕분에 최고의 생일이었어!"><span class="radio"></span><span class="text-[15px]">너희 덕분에 최고의 생일이었어!</span></button>
+        </div>
+      </div>
+      <div class="px-6 pb-8"><button class="btn bg-[#FEE500] text-[#191919] hover:bg-[#F4DC00]" id="cardShare">단톡방에 보내기</button></div>
+    </section>
+
+    <!-- ========== 친구 ========== -->
+
+    <!-- 15 초대 보기 -->
+    <section data-screen="s15" data-title="15 초대 보기" data-group="친구" class="flex-col h-full">
+      <div class="flex-1 scroll pb-6">
+        <div class="px-5 pt-12 flex items-center justify-between"><img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="80" height="17" class="h-[17px] w-auto"><span class="text-[13px] font-semibold text-accent" data-bind="dday"></span></div>
+        <div class="px-5 mt-5">
+          <div class="aspect-[4/3] rounded-xl2 bg-soft grid place-items-center"><div class="text-center"><iconify-icon icon="solar:gift-linear" width="44" class="text-rosy" aria-hidden="true"></iconify-icon><p class="mt-1 text-[13px] text-ink3" data-bind="photoLabel"></p></div></div>
+          <p class="mt-5 text-[14px] text-ink2">민지 님의 생일 선물</p>
+          <p class="text-[24px] font-bold tracking-tight" data-bind="giftName"></p>
+          <a href="#" id="shopLink" class="inline-flex items-center gap-1 min-h-[32px] text-[14px] text-ink2 underline underline-offset-4 decoration-line" data-toast="쇼핑몰은 시연에서 열지 않아요">쇼핑몰에서 보기<iconify-icon icon="solar:arrow-right-up-linear" width="14" aria-hidden="true"></iconify-icon></a>
+          <p class="text-[14px] text-ink2"><span data-bind="deadline"></span>까지</p>
+          <div class="notice mt-5"><span data-bind="ruleShortFriend"></span> <span data-bind="ruleOverFriend"></span></div>
+          <p class="mt-5 text-[15px] text-ink2">못 보태도 괜찮아요.</p>
+        </div>
+        <div class="mt-8 px-5 pt-5 border-t border-line text-[12px] text-ink3 space-y-1"><p>문의, 신고: 주소 미정</p><p>개인정보 처리방침</p></div>
+      </div>
+      <div class="px-5 pb-8" id="joinArea"><button class="btn-primary" data-go="s16">보태기</button></div>
+      <div class="px-5 pb-8 hidden" id="reportedArea"><p class="h-[52px] rounded-m border border-line bg-white grid place-items-center text-[15px] font-semibold text-ink2">이미 '보냈어요'를 알렸어요</p><button class="btn-text w-full mt-1" data-go="s18">내 신고 고치기</button></div>
+    </section>
+
+    <!-- 16 보탤 금액 -->
+    <section data-screen="s16" data-title="16 보탤 금액" data-group="친구" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-5 pt-4 pb-6">
+        <h2 class="title">얼마를 보탤까요?</h2>
+        <p class="sub">형편대로 보태 주세요.</p>
+        <div class="mt-7 grid grid-cols-3 gap-2" role="radiogroup" aria-label="추천 금액" id="chips"></div>
+        <div class="mt-6"><label class="label" for="amt">직접 쓰기</label><div class="relative"><input id="amt" class="field pr-10 text-right font-semibold" inputmode="numeric" placeholder="0"><span class="absolute right-4 top-1/2 -translate-y-1/2 text-ink2">원</span></div><p id="amtErr" class="error hidden"></p></div>
+      </div>
+      <div class="px-5 pb-8"><button class="btn-primary" id="amtNext" disabled>다음</button></div>
+    </section>
+
+    <!-- 17 보내기 전 확인 -->
+    <section data-screen="s17" data-title="17 보내기 전 확인" data-group="친구" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-5 pt-4 pb-6">
+        <h2 class="title"><span data-bind="planned"></span>을<br>민지 님에게 직접 보내요</h2>
+        <div id="accBox" class="mt-6 card p-5 hidden">
+          <p class="text-[17px] font-bold"><span data-bind="bank"></span> <span data-bind="accNo"></span></p>
+          <p class="mt-1 text-[14px]">받는 사람 <span class="font-semibold" data-bind="accName"></span></p>
+          <p class="text-[13px] text-ink2">주인공이 직접 쓴 이름이에요.</p>
+          <button class="btn-line mt-4 h-11 text-[15px]" id="copyAcc"><iconify-icon icon="solar:copy-linear" width="16" aria-hidden="true"></iconify-icon>계좌번호 복사</button>
+        </div>
+        <div class="mt-6 rounded-l bg-soft border border-peach p-4">
+          <p class="font-bold text-[15px] flex items-center gap-1.5"><iconify-icon icon="solar:danger-circle-linear" width="20" class="text-accent" aria-hidden="true"></iconify-icon>보내기 전에 꼭 확인</p>
+          <ul class="mt-2 space-y-1.5 text-[14px] leading-relaxed list-disc pl-5">
+            <li>송금 앱에 나온 받는 분 이름이 생일 친구의 실제 이름과 같은지 확인하세요.</li>
+            <li>평소와 다른 계좌이거나 이름이 다르면 보내기 전에 단톡방이나 전화로 본인에게 직접 물어보세요.</li>
+            <li>주인공 통장에는 보낸 사람 이름과 금액이 찍혀요.</li>
+          </ul>
+        </div>
+        <p class="hint mt-5">돈은 wishmoa를 거치지 않고 주인공에게 바로 가요. 그래서 wishmoa가 돈을 돌려드릴 수 없어요.</p>
+      </div>
+      <div class="px-5 pb-8">
+        <button class="btn-primary" id="sendLink">송금 앱으로 보내기<iconify-icon icon="solar:arrow-right-up-linear" width="18" aria-hidden="true"></iconify-icon></button>
+        <button class="btn-primary hidden" id="sendAcc">보냈으면 알려 주세요</button>
+      </div>
+    </section>
+
+    <!-- 18 보냈어요 알리기 -->
+    <section data-screen="s18" data-title="18 보냈어요 알리기" data-group="친구" class="flex-col h-full">
+      <div class="appbar"></div>
+      <div class="flex-1 scroll px-5 pt-4 pb-6">
+        <div id="endedNote" class="notice mb-5 hidden">펀딩은 끝났어요. 이미 보냈다면 주인공에게 직접 알려 주세요. 주인공이 통장과 맞춰 볼 때 더할 수 있어요.</div>
+        <h2 class="title">보내셨나요?</h2>
+        <p class="sub">주인공이 알아볼 수 있게 알려 주세요. 실제로 보낸 금액을 써 주세요.</p>
+        <div class="mt-7"><label class="label" for="nick">별명</label><input id="nick" class="field" maxlength="10" placeholder="예: 윤서"><div class="flex justify-between"><p class="hint">실명이 아니어도 돼요.</p><p class="hint"><span id="nickCount">0</span>/10</p></div><p class="error hidden" data-err="nick">주인공이 알아볼 별명을 써 주세요.</p></div>
+        <div class="mt-5"><label class="label" for="sentAmt">보낸 금액</label><div class="relative"><input id="sentAmt" class="field pr-10 text-right font-semibold" inputmode="numeric"><span class="absolute right-4 top-1/2 -translate-y-1/2 text-ink2">원</span></div><p class="hint">처음에 고른 금액이 채워져 있어요. 다르게 보냈다면 고쳐 주세요.</p><p class="error hidden" data-err="sentAmt"></p></div>
+        <p class="hint mt-5">별명과 금액은 보태기에 필요한 정보예요. 다른 친구에게는 보이지 않아요.</p>
+      </div>
+      <div class="px-5 pb-8 space-y-2">
+        <button class="btn-primary" id="sentBtn">보냈어요</button>
+        <button class="btn-text w-full" data-go="s17">아직 안 보냈어요</button>
+      </div>
+    </section>
+
+    <!-- 19 고마워요 -->
+    <section data-screen="s19" data-title="19 고마워요" data-group="친구" class="mesh flex-col h-full">
+      <div class="flex-1 flex flex-col justify-center px-6">
+        <div class="w-16 h-16 rounded-full bg-white border border-line grid place-items-center"><iconify-icon icon="solar:hand-heart-linear" width="30" class="text-accent" aria-hidden="true"></iconify-icon></div>
+        <h2 class="mt-6 text-[30px] leading-[1.25] font-bold tracking-tight" data-bind="thanksTitle">고마워요!</h2>
+        <p class="mt-3 text-[16px] text-ink2 leading-relaxed">민지 님에게 <span data-bind="myNick"></span> 님이 보냈다고 알렸어요. 금액은 다른 친구에게 보이지 않아요.</p>
+        <p class="mt-2 text-[14px] text-ink3 leading-relaxed">민지 님 통장에는 보낸 사람 이름과 금액이 찍혀요.</p>
+      </div>
+      <div class="px-6 pb-8"><button class="btn-line" data-go="s15">펀딩 화면으로</button></div>
+    </section>
+
+    <!-- 20 상태 안내 -->
+    <section data-screen="s20" data-title="20 상태 안내" data-group="친구" class="flex-col h-full">
+      <div class="flex-1 flex flex-col justify-center px-6">
+        <div class="w-16 h-16 rounded-full bg-soft grid place-items-center"><iconify-icon icon="solar:hourglass-linear" width="30" class="text-accent" aria-hidden="true"></iconify-icon></div>
+        <h2 class="mt-6 text-[26px] leading-[1.3] font-bold tracking-tight" data-bind="endFriendTitle">마감됐어요</h2>
+        <p class="mt-3 text-[16px] text-ink2 leading-relaxed" data-bind="endFriendBody"></p>
+        <p class="mt-3 text-[15px] text-ink2 leading-relaxed">돌려받을 일이 있으면 주인공에게 직접 말해 주세요.</p>
+      </div>
+      <div class="px-6 pb-4 text-[12px] text-ink3 space-y-1"><p>문의, 신고: 주소 미정</p><p>개인정보 처리방침</p></div>
+      <div class="px-6 pb-8"><button class="btn-line" data-go="s00">wishmoa 알아보기</button></div>
+    </section>
+
+    <!-- 아래 창: 공유 직전 안내 -->
+    <div class="sheet-wrap" id="sheet-share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="sheet-dim" data-close></div>
+      <div class="sheet">
+        <div class="w-10 h-1 rounded-full bg-line mx-auto mb-5"></div>
+        <h3 id="shareTitle" class="text-[20px] font-bold tracking-tight">친한 친구들에게만 보내 주세요</h3>
+        <ul class="mt-4 space-y-2 text-[15px] text-ink2 leading-relaxed list-disc pl-5">
+          <li>링크를 받은 사람은 누구나 선물을 볼 수 있어요.</li>
+          <li>공유 카드에는 금액과 받을 곳이 들어가지 않아요.</li>
+          <li>못 보태도 괜찮다는 말이 함께 보여요.</li>
+        </ul>
+        <div class="mt-6 space-y-2"><button class="btn bg-[#FEE500] text-[#191919]" data-close data-toast="카카오톡 공유 창이 열렸다고 생각해 주세요">알겠어요, 보내기</button><button class="btn-text w-full" data-close>취소</button></div>
+      </div>
+    </div>
+
+    <!-- 아래 창: 큰 금액 다시 확인 -->
+    <div class="sheet-wrap" id="sheet-big" role="dialog" aria-modal="true" aria-labelledby="bigTitle">
+      <div class="sheet-dim" data-close></div>
+      <div class="sheet">
+        <div class="w-10 h-1 rounded-full bg-line mx-auto mb-5"></div>
+        <h3 id="bigTitle" class="text-[20px] font-bold tracking-tight"><span id="bigAmt"></span>이 맞나요?</h3>
+        <p class="mt-2 text-[15px] text-ink2">금액을 한 번 더 확인해 주세요.</p>
+        <div class="mt-6 space-y-2"><button class="btn-primary" id="bigYes">맞아요</button><button class="btn-text w-full" data-close>다시 정하기</button></div>
+      </div>
+    </div>
+
+    <!-- 확인 창: 다 받았어요 -->
+    <div class="sheet-wrap" id="sheet-done" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="sheet-dim" data-close></div>
+      <div class="sheet">
+        <div class="w-10 h-1 rounded-full bg-line mx-auto mb-5"></div>
+        <h3 id="doneTitle" class="text-[20px] font-bold tracking-tight">다 받았어요를 누를까요?</h3>
+        <ul class="mt-3 space-y-1 text-[15px] text-ink2 leading-relaxed list-disc pl-5"><li>누른 뒤에는 고칠 수 없어요.</li><li>계좌 정보(송금 앱 링크, 계좌번호)를 바로 지워요.</li></ul>
+        <div class="mt-6 space-y-2"><button class="btn-primary" id="doneYes">네</button><button class="btn-text w-full" data-close>아니요</button></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- 모바일 화면 목록 + 시연 도구 -->
+<div class="sheet-wrap fixed" id="sheet-nav" role="dialog" aria-modal="true" aria-label="화면 목록">
+  <div class="sheet-dim" data-close></div>
+  <div class="sheet max-h-[80dvh] overflow-y-auto"><div class="w-10 h-1 rounded-full bg-line mx-auto mb-4"></div><nav id="screenNavM" class="space-y-5 text-[15px]"></nav><div class="demo-tools mt-5 text-[15px]"></div></div>
+</div>
+
+<script>
+(function () {
+  /* ---------- 정책 값 (PRD_20261209.md) ---------- */
+  var POLICY = {
+    targetMin: 50000,      // FR-03 확정
+    targetMax: 1000000,    // FR-03 · NFR-14 시범 운영 안, 담당자 승인 대기
+    peopleMin: 1, peopleMax: 50,   // uiux 7.4, 인원 상한 50명은 승인 대기
+    bigRatio: 0.5,         // FR-15 목표의 50% 넘으면 다시 확인 (값은 검증 전 가설)
+    reportCap: 50,         // FR-16 참여 인원 상한, 승인 대기
+    bdayWithinDays: 30,    // uiux 7.8
+    host: '민지'            // 주인공 카카오 닉네임 (시연 고정)
+  };
+  var RULE = {
+    short: { fill: { mine: '모자라면: 남은 금액은 내가 채워요', friend: '모자라면 민지 님이 채워서 원래 선물을 사요.' },
+             swap: { mine: '모자라면: 모인 만큼에 맞는 선물로 바꿔요', friend: '모자라면 모인 만큼에 맞는 다른 선물로 바꿔요.' } },
+    over:  { use: { mine: '남으면: 선물에 같이 써요', friend: '남으면 선물에 같이 써요.' },
+             'return': { mine: '남으면: 내가 친구들에게 직접 돌려줘요', friend: '남으면 민지 님이 직접 돌려줘요.' } }
+  };
+
+  /* ---------- 하나의 상태 ---------- */
+  var S;
+  function fresh() {
+    return {
+      gift: { name: '', price: 0, photo: false, url: '' },
+      target: 0, targetTouched: false, people: 6,
+      recv: { type: 'link', link: '', opened: false, checked: false, bank: '', accNo: '', accName: '' },
+      rule: { short: null, over: null },
+      bday: '', deadline: '',
+      status: 'draft',          // draft · open · full(목표 도달) · closed(마감) · done(다 받았어요)
+      editReturn: false,
+      reports: [],              // { id, nick, amount }
+      me: newFriend(),
+      greet: '덕분에 갖고 싶던 선물을 받았어! 정말 고마워'
+    };
+  }
+  var friendSeq = 0;
+  function newFriend() { friendSeq += 1; return { id: 'f' + friendSeq, planned: 0, pendingRemit: false, reported: false, nick: '' }; }
+  S = fresh();
+
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = Array.prototype.slice.call(document.querySelectorAll('[data-screen]'));
+  var history = [];
+  var won = function (n) { return (n || 0).toLocaleString('ko-KR') + '원'; };
+  var num = function (v) { return parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0; };
+  var man = function (n) { return n >= 10000 ? (n / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : n.toLocaleString('ko-KR'); };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function isoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso + 'T00:00'); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')'; }
+  function fmtDeadline(v) { if (!v) return ''; var d = new Date(v); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ') ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function total() { return S.reports.reduce(function (a, r) { return a + r.amount; }, 0); }
+  function share() { return S.people ? Math.round(S.target / S.people / 1000) * 1000 : 0; }
+  // FR-14: 1인당 예상 부담액의 약 1/4 · 1/2 · 1배를 1만 원 단위로 반올림, 가장 작은 값은 1만 원 이상, 같으면 1개만, 작은 금액부터
+  function recos() {
+    var per = S.target / S.people, out = [];
+    [0.25, 0.5, 1].forEach(function (k) { var v = Math.max(10000, Math.round(per * k / 10000) * 10000); if (out.indexOf(v) < 0) out.push(v); });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function ended() { return S.status === 'full' || S.status === 'closed' || S.status === 'done'; }
+
+  /* ---------- 입력 → 상태 ---------- */
+  function collect() {
+    S.gift.name = $('giftName').value.trim();
+    S.gift.price = num($('giftPrice').value);
+    S.gift.url = $('giftUrl').value.trim();
+    S.target = num($('target').value);
+    S.recv.link = $('payLink').value.trim();
+    S.recv.bank = $('bank').value.trim(); S.recv.accNo = $('accNo').value.trim(); S.recv.accName = $('accName').value.trim();
+    S.bday = $('bday').value; S.deadline = $('deadline').value;
+  }
+
+  /* ---------- 검사 (기획 문서에 적힌 조건만) ---------- */
+  function err(key, msg) { var el = document.querySelector('[data-err="' + key + '"]'); if (!el) return; if (msg) el.textContent = msg; el.classList.toggle('hidden', !msg); var f = $(key); if (f && f.classList.contains('field')) f.classList.toggle('bad', !!msg); }
+  var checks = {
+    s02: function () {
+      var ok = true;
+      err('giftName', S.gift.name ? '' : '이 칸을 채워 주세요.'); if (!S.gift.name) ok = false;
+      err('giftPrice', S.gift.price ? '' : '이 칸을 채워 주세요.'); if (!S.gift.price) ok = false;
+      var media = S.gift.photo || S.gift.url; err('giftMedia', media ? '' : '사진이나 쇼핑몰 주소 중 하나는 꼭 넣어 주세요.'); if (!media) ok = false;
+      return ok;
+    },
+    s03: function () {
+      var m = S.target < POLICY.targetMin ? '목표 금액은 5만 원 이상이어야 열 수 있어요.' : S.target > POLICY.targetMax ? '시범 운영 중에는 100만 원까지 열 수 있어요.' : '';
+      err('target', m); return !m;
+    },
+    s04: function () { return S.people >= POLICY.peopleMin && S.people <= POLICY.peopleMax; },
+    s05: function () {
+      if (S.recv.type === 'link') {
+        var okLink = /^https?:\/\/\S+$/.test(S.recv.link); err('payLink', okLink ? '' : "송금 앱의 '나에게 보내기' 링크를 붙여 주세요.");
+        err('linkChecked', S.recv.checked ? '' : '직접 열어서 확인해 주세요.');
+        return okLink && S.recv.checked;
+      }
+      var ok = true; ['bank', 'accNo', 'accName'].forEach(function (k) { var v = S.recv[k]; err(k, v ? '' : '이 칸을 채워 주세요.'); if (!v) ok = false; });
+      return ok;
+    },
+    s07: function () { return !!(S.rule.short && S.rule.over); },
+    s08: function () {
+      var today = isoDate(new Date()), max = new Date(); max.setDate(max.getDate() + POLICY.bdayWithinDays);
+      var m = !S.bday ? '생일을 넣어 주세요.' : S.bday < today ? '다가오는 생일 날짜를 넣어 주세요.' : S.bday > isoDate(max) ? '생일 30일 전부터 열 수 있어요.' : '';
+      err('bday', m);
+      var dOk = S.deadline && new Date(S.deadline) > new Date(); err('deadline', dOk ? '' : '마감 시각은 지금보다 뒤로 정해 주세요.');
+      return !m && dOk;
+    }
+  };
+  var stepOrder = ['s02', 's03', 's04', 's05', 's07', 's08'];
+
+  /* ---------- 화면 그리기 ---------- */
+  function setBind(key, val) { document.querySelectorAll('[data-bind="' + key + '"]').forEach(function (el) { el.textContent = val; }); }
+  function render() {
+    var t = total(), r = recos(), sh = share();
+    var dl = S.deadline ? Math.ceil((new Date(S.deadline) - new Date()) / 86400000) : null;
+    setBind('giftName', S.gift.name || '선물');
+    setBind('giftMeta', [won(S.gift.price), S.gift.photo ? '사진 1장' : '', S.gift.url ? '쇼핑몰 주소' : ''].filter(Boolean).join(' · '));
+    setBind('target', won(S.target));
+    setBind('share', man(sh));
+    setBind('recoList', r.map(man).join(' · ') + ' 원');
+    setBind('peopleShare', S.people + '명 · 1인 약 ' + man(sh) + ' 원');
+    setBind('recvSummary', S.recv.type === 'link' ? '송금 앱 링크 (확인함)' : '계좌번호 · ' + S.recv.bank);
+    setBind('ruleShortMine', S.rule.short ? RULE.short[S.rule.short].mine : '모자라면: 아직 안 골랐어요');
+    setBind('ruleOverMine', S.rule.over ? RULE.over[S.rule.over].mine : '남으면: 아직 안 골랐어요');
+    setBind('ruleShortFriend', S.rule.short ? RULE.short[S.rule.short].friend : '');
+    setBind('ruleOverFriend', S.rule.over ? RULE.over[S.rule.over].friend : '');
+    setBind('ruleResult', !ended() ? '' : t < S.target ? (S.rule.short ? RULE.short[S.rule.short].mine : '') : t > S.target ? (S.rule.over ? RULE.over[S.rule.over].mine : '') : '목표 금액을 딱 맞게 채웠어요.');
+    setBind('deadline', fmtDeadline(S.deadline)); setBind('bday', fmtDate(S.bday));
+    setBind('dday', ended() ? '끝났어요' : dl === null ? '' : dl <= 0 ? '오늘 마감' : '마감까지 D-' + dl);
+    setBind('total', won(t)); setBind('reportCount', S.reports.length + '명');
+    setBind('myStatus', S.status === 'full' ? '다 모였어요' : S.status === 'closed' || S.status === 'done' ? '마감됐어요' : '내 펀딩');
+    setBind('endTitle', S.status === 'full' || (S.status === 'done' && S.endReason === 'full') ? '다 모였어요' : '마감됐어요');
+    setBind('photoLabel', S.gift.photo ? '주인공이 올린 선물 사진' : '선물 사진이 없어요');
+    setBind('planned', won(S.me.planned)); setBind('myNick', S.me.nick);
+    setBind('bank', S.recv.bank); setBind('accNo', S.recv.accNo); setBind('accName', S.recv.accName);
+    setBind('thanksTitle', S.status === 'full' ? '목표를 다 채웠어요!' : '고마워요!');
+    var full = S.endReason === 'full';
+    setBind('endFriendTitle', full ? '이미 다 모였어요' : '마감됐어요');
+    setBind('endFriendBody', full ? '보내지 않아도 돼요.' : '마감 시각이 지났어요. 보내지 않아도 돼요. 이미 보냈다면 주인공에게 직접 알려 주세요.');
+
+    // 11 내 펀딩
+    var isEnded = ended();
+    $('myOpen').classList.toggle('hidden', isEnded); $('myEnded').classList.toggle('hidden', !isEnded);
+    $('myOpenActions').classList.toggle('hidden', isEnded); $('myEndedActions').classList.toggle('hidden', !isEnded || S.status === 'done');
+    $('nameList').innerHTML = S.reports.length ? S.reports.map(function (x) { return '<li class="px-5 py-4">' + esc(x.nick) + '</li>'; }).join('') : '<li class="px-5 py-4 text-ink2">아직 보탠 친구가 없어요. 단톡방에 알려 볼까요?</li>';
+    $('amountList').innerHTML = S.reports.length ? S.reports.map(function (x) { return '<li class="flex justify-between px-5 py-4"><span>' + esc(x.nick) + '</span><span class="font-semibold">' + won(x.amount) + '</span></li>'; }).join('') : '<li class="px-5 py-4 text-ink2">알려 온 친구가 없어요.</li>';
+
+    // 14 카드
+    $('cardPreview').textContent = S.greet;
+    $('cardSwap').classList.toggle('hidden', !(S.rule.short === 'swap' && t < S.target));
+
+    // 15 초대 보기
+    $('shopLink').classList.toggle('hidden', !S.gift.url);
+    $('joinArea').classList.toggle('hidden', S.me.reported); $('reportedArea').classList.toggle('hidden', !S.me.reported);
+
+    // 16 추천 금액
+    $('chips').innerHTML = r.map(function (v) { var on = S.me.planned === v; return '<button class="chip' + (on ? ' on' : '') + '" data-amt="' + v + '" role="radio" aria-checked="' + on + '">' + man(v) + ' 원<span class="tag text-[11px] font-medium text-ink3 mt-0.5">추천</span></button>'; }).join('');
+
+    // 17 받을 곳: 주인공이 고른 방법만
+    var acc = S.recv.type === 'account';
+    $('accBox').classList.toggle('hidden', !acc); $('sendLink').classList.toggle('hidden', acc); $('sendAcc').classList.toggle('hidden', !acc);
+
+    // 09 열기 버튼
+    $('openBtn').disabled = !$('ruleAgree').checked;
+
+    // 시연 도구
+    document.querySelectorAll('[data-demo="close"]').forEach(function (b) { b.disabled = S.status !== 'open'; });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- 앱바 · 화면 목록 · 시연 도구 ---------- */
+  screens.forEach(function (s) {
+    var bar = s.querySelector('.appbar'); if (!bar) return;
+    var step = s.dataset.step;
+    bar.className = 'appbar h-14 mt-8 px-3 flex items-center justify-between shrink-0';
+    bar.innerHTML = '<button class="w-11 h-11 grid place-items-center rounded-m" data-back aria-label="뒤로"><iconify-icon icon="solar:alt-arrow-left-linear" width="24" aria-hidden="true"></iconify-icon></button>' +
+      (step ? '<span class="font-en text-[14px] font-semibold text-ink2">' + step + ' / 7</span>' : '<span></span>') + '<span class="w-11"></span>';
+  });
+  var groups = {};
+  screens.forEach(function (s) { (groups[s.dataset.group] = groups[s.dataset.group] || []).push(s); });
+  ['screenNav', 'screenNavM'].forEach(function (id) {
+    var nav = $(id);
+    Object.keys(groups).forEach(function (g) {
+      var html = '<div><p class="text-[12px] font-semibold text-accent mb-2">' + g + '</p><ul class="space-y-0.5">';
+      groups[g].forEach(function (s) { html += '<li><button class="nav-item w-full text-left px-3 py-1 rounded-m hover:bg-white/70 min-h-[32px]" data-jump="' + s.dataset.screen + '">' + s.dataset.title + '</button></li>'; });
+      nav.insertAdjacentHTML('beforeend', html + '</ul></div>');
+    });
+  });
+  document.querySelectorAll('.demo-tools').forEach(function (box) {
+    box.innerHTML = '<p class="text-[12px] font-semibold text-accent mb-2">시연 도구</p><ul class="space-y-0.5">' +
+      '<li><button class="demo-btn" data-demo="friend">다른 친구로 초대 보기</button></li>' +
+      '<li><button class="demo-btn disabled:opacity-40" data-demo="close">마감 시각이 지난 상태로</button></li>' +
+      '<li><button class="demo-btn" data-demo="reset">처음부터 다시</button></li></ul>';
+  });
+
+  /* ---------- 이동 ---------- */
+  var FRIEND = ['s15', 's16', 's17', 's18', 's19', 's20'], AFTER_OPEN = ['s10', 's11', 's13', 's14'];
+  // 화면 목록으로 펀딩을 열기 전 화면에 바로 가면, 지금 입력값으로 펀딩을 연 상태로 보여 줌(시연 편의)
+  function ensureOpen() {
+    if (S.status !== 'draft') return;
+    collect();
+    if (!S.rule.short) pickRule('short', 'fill');
+    if (!S.rule.over) pickRule('over', 'use');
+    S.status = 'open';
+    toast('시연용: 지금 입력값으로 펀딩을 연 상태로 보여 드려요');
+  }
+  function show(id, push) {
+    if (FRIEND.indexOf(id) >= 0 || AFTER_OPEN.indexOf(id) >= 0) ensureOpen();
+    // 친구: 끝난 펀딩은 보태기 · 받을 곳 대신 상태 안내 (FR-20 · FR-21)
+    if (ended() && ['s15', 's16', 's17'].indexOf(id) >= 0) id = 's20';
+    // 친구: 송금 앱에 다녀와 같은 링크를 다시 열면 보냈어요 화면으로 이어짐 (FR-17)
+    if (id === 's15' && push === 'link' && S.me.pendingRemit && !S.me.reported) id = 's18';
+    if (id === 's13' && S.status !== 'done') id = 's11';
+    var cur = document.querySelector('[data-screen].active');
+    if (cur && push === true) history.push(cur.dataset.screen);
+    screens.forEach(function (s) { s.classList.toggle('active', s.dataset.screen === id); });
+    document.querySelectorAll('.nav-item').forEach(function (b) { var on = b.dataset.jump === id; b.classList.toggle('bg-white', on); b.classList.toggle('font-semibold', on); });
+    if (id === 's16') { $('amt').value = S.me.planned ? S.me.planned.toLocaleString('ko-KR') : ''; updateAmt(); }
+    if (id === 's18') { var mine = S.reports.filter(function (r) { return r.id === S.me.id; })[0]; $('nick').value = mine ? mine.nick : S.me.nick; $('nickCount').textContent = $('nick').value.length; $('sentAmt').value = (mine ? mine.amount : S.me.planned) ? (mine ? mine.amount : S.me.planned).toLocaleString('ko-KR') : ''; $('endedNote').classList.add('hidden'); }
+    // 고치기에서 들어온 단계 화면은 주 버튼이 "확인으로 돌아가기"
+    document.querySelectorAll('[data-next]').forEach(function (b) { b.textContent = S.editReturn ? '확인으로 돌아가기' : '다음'; });
+    render();
+    var sc = document.querySelector('[data-screen="' + id + '"] .scroll'); if (sc) sc.scrollTop = 0;
+    if (location.hash !== '#' + id) window.history.replaceState(null, '', '#' + id);
+  }
+
+  var toastTimer;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+  function openSheet(name) { $('sheet-' + name).classList.add('open'); }
+  function closeSheets() { document.querySelectorAll('.sheet-wrap.open').forEach(function (s) { s.classList.remove('open'); }); }
+  var bigCb = null;
+  function confirmBig(amount, cb) { $('bigAmt').textContent = won(amount); bigCb = cb; openSheet('big'); }
+  $('bigYes').addEventListener('click', function () { closeSheets(); var cb = bigCb; bigCb = null; if (cb) cb(); });
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-go],[data-back],[data-jump],[data-toast],[data-sheet],[data-close],[data-next],[data-edit],[data-demo],#navToggle');
+    if (!el) return;
+    if (el.tagName === 'A') e.preventDefault();
+    if (el.id === 'navToggle') { openSheet('nav'); return; }
+    if (el.hasAttribute('data-close')) closeSheets();
+    if (el.dataset.sheet) { openSheet(el.dataset.sheet); return; }
+    if (el.dataset.toast) toast(el.dataset.toast);
+    if (el.dataset.demo) { closeSheets(); demo(el.dataset.demo); return; }
+    if (el.hasAttribute('data-back')) { show(history.pop() || 's00', false); return; }
+    if (el.dataset.jump) { closeSheets(); history = []; S.editReturn = false; show(el.dataset.jump, el.dataset.jump === 's15' ? 'link' : false); return; }
+    if (el.dataset.edit) { S.editReturn = true; show(el.dataset.edit, true); return; }
+    if (el.dataset.next) {
+      collect(); var cur = document.querySelector('[data-screen].active').dataset.screen;
+      if (checks[cur] && !checks[cur]()) return;
+      if (S.editReturn) { S.editReturn = false; history = []; show('s09', false); return; }
+      show(el.dataset.next, true); return;
+    }
+    if (el.dataset.go && !el.disabled) show(el.dataset.go, true);
+  });
+
+  function demo(kind) {
+    if (kind === 'reset') { window.location.hash = ''; window.location.reload(); return; }
+    if (kind === 'friend') { S.me = newFriend(); history = []; show('s15', 'link'); toast('다른 친구의 휴대폰으로 링크를 연 것처럼 보여요'); return; }
+    if (kind === 'close') { if (S.status !== 'open') return; S.status = 'closed'; S.endReason = 'closed'; render(); toast('마감 시각이 지나 펀딩이 끝났어요'); var cur = document.querySelector('[data-screen].active').dataset.screen; show(cur, false); }
+  }
+  $('demoCloseInline').addEventListener('click', function () { demo('close'); });
+
+  /* ---------- 00 로그인: 진행 중 펀딩이 있으면 내 펀딩으로 (FR-01) ---------- */
+  $('loginBtn').addEventListener('click', function () { show(S.status === 'draft' ? 's01' : 's11', true); });
+
+  /* ---------- 02 선물 ---------- */
+  $('photoBox').addEventListener('click', function () { S.gift.photo = !S.gift.photo; $('photoEmpty').classList.toggle('hidden', S.gift.photo); $('photoFilled').classList.toggle('hidden', !S.gift.photo); });
+  function money(input, onChange) { input.addEventListener('input', function () { var v = num(input.value); input.value = v ? v.toLocaleString('ko-KR') : ''; if (onChange) onChange(v); }); }
+  money($('giftPrice'), function (v) { if (!S.targetTouched) { $('target').value = v ? v.toLocaleString('ko-KR') : ''; S.target = v; } });
+
+  /* ---------- 03 목표 금액 ---------- */
+  money($('target'), function (v) { S.targetTouched = true; S.target = v; checks.s03(); render(); });
+
+  /* ---------- 04 인원 ---------- */
+  function setPeople(n) { S.people = Math.min(POLICY.peopleMax, Math.max(POLICY.peopleMin, n)); $('people').textContent = S.people; $('pMinus').disabled = S.people <= POLICY.peopleMin; $('pPlus').disabled = S.people >= POLICY.peopleMax; render(); }
+  $('pMinus').addEventListener('click', function () { setPeople(S.people - 1); });
+  $('pPlus').addEventListener('click', function () { setPeople(S.people + 1); });
+
+  /* ---------- 05 받을 곳 ---------- */
+  document.querySelectorAll('[data-recv]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.recv.type = b.dataset.recv;
+      document.querySelectorAll('[data-recv]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+      $('recvLink').classList.toggle('hidden', S.recv.type !== 'link'); $('recvAccount').classList.toggle('hidden', S.recv.type !== 'account');
+    });
+  });
+  $('openLink').addEventListener('click', function () { S.recv.opened = true; $('linkChecked').disabled = false; toast('송금 앱이 열렸다고 생각해 주세요. 받는 사람 이름을 확인해요'); });
+  $('linkChecked').addEventListener('change', function (e) { S.recv.checked = e.target.checked; err('linkChecked', ''); });
+  $('payLink').addEventListener('input', function () { S.recv.opened = false; S.recv.checked = false; $('linkChecked').checked = false; $('linkChecked').disabled = true; });
+  $('accNo').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/[^0-9-]/g, ''); });
+
+  /* ---------- 07 기준 ---------- */
+  function pickRule(kind, val) {
+    S.rule[kind] = val;
+    document.querySelectorAll('[data-rule="' + kind + '"] .option').forEach(function (x) { var on = x.dataset.val === val; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    var done = !!(S.rule.short && S.rule.over);
+    $('ruleNext').disabled = !done; $('ruleErr').classList.toggle('hidden', done);
+  }
+  document.querySelectorAll('[data-rule] .option').forEach(function (b) { b.addEventListener('click', function () { pickRule(b.parentElement.dataset.rule, b.dataset.val); }); });
+
+  /* ---------- 08 생일 · 마감 ---------- */
+  (function () {
+    var t = new Date(), b = new Date(); b.setDate(b.getDate() + 12);
+    var max = new Date(); max.setDate(max.getDate() + POLICY.bdayWithinDays);
+    $('bday').min = isoDate(t); $('bday').max = isoDate(max); $('bday').value = isoDate(b);
+    setDeadlineFromBday();
+  })();
+  function setDeadlineFromBday() { var v = $('bday').value; if (!v) return; var d = new Date(v + 'T00:00'); d.setDate(d.getDate() - 1); $('deadline').value = isoDate(d) + 'T23:59'; }
+  $('bday').addEventListener('change', function () { setDeadlineFromBday(); });
+
+  /* ---------- 09 펀딩 열기 ---------- */
+  $('ruleAgree').addEventListener('change', render);
+  $('openBtn').addEventListener('click', function () {
+    collect();
+    var bad = stepOrder.filter(function (id) { return !checks[id](); });
+    if (bad.length) { var names = { s02: '선물', s03: '목표 금액', s04: '함께할 친구', s05: '받을 곳', s07: '기준', s08: '마감' }; err('open', '비어 있거나 맞지 않는 내용이 있어요: ' + bad.map(function (b) { return names[b]; }).join(', ')); return; }
+    err('open', '');
+    S.status = 'open'; S.reports = []; history = []; show('s10', false);
+  });
+
+  /* ---------- 11 다 받았어요 (FR-23 · FR-24) ---------- */
+  $('doneYes').addEventListener('click', function () {
+    closeSheets(); S.endReason = S.endReason || S.status; S.status = 'done';
+    S.recv.link = ''; S.recv.bank = ''; S.recv.accNo = ''; S.recv.accName = '';
+    show('s13', true);
+  });
+
+  /* ---------- 14 카드 ---------- */
+  document.querySelectorAll('[data-greet]').forEach(function (b) {
+    b.addEventListener('click', function () { S.greet = b.dataset.greet; document.querySelectorAll('[data-greet]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); render(); });
+  });
+  $('cardShare').addEventListener('click', function () { toast('카카오톡 공유 창이 열렸다고 생각해 주세요'); });
+
+  /* ---------- 16 보탤 금액 (FR-14 · FR-15) ---------- */
+  var amt = $('amt'), amtNext = $('amtNext');
+  function amountError(v) { return !v ? '0원보다 큰 금액을 써 주세요.' : v > S.target ? '이 금액은 보탤 수 없어요. 더 작은 금액을 써 주세요.' : ''; }
+  function updateAmt() {
+    var raw = amt.value.trim(), v = num(raw); S.me.planned = v; amt.value = v ? v.toLocaleString('ko-KR') : '';
+    document.querySelectorAll('[data-amt]').forEach(function (c) { var on = +c.dataset.amt === v; c.classList.toggle('on', on); c.setAttribute('aria-checked', on); });
+    var m = (v || /[0-9]/.test(raw)) ? amountError(v) : '';
+    $('amtErr').textContent = m; $('amtErr').classList.toggle('hidden', !m);
+    amtNext.disabled = !v || !!m; amtNext.textContent = v && !m ? won(v) + ' 보태기' : '다음';
+  }
+  $('chips').addEventListener('click', function (e) { var c = e.target.closest('[data-amt]'); if (!c) return; amt.value = c.dataset.amt; updateAmt(); });
+  amt.addEventListener('input', updateAmt);
+  amtNext.addEventListener('click', function () {
+    var v = S.me.planned; if (amountError(v)) return;
+    if (v > S.target * POLICY.bigRatio) { confirmBig(v, function () { show('s17', true); }); return; }
+    show('s17', true);
+  });
+
+  /* ---------- 17 보내기 (FR-16) ---------- */
+  function beforeSend() {
+    if (ended()) { show('s20', false); return false; }                        // 그사이 끝남: 받을 곳을 열지 않음
+    if (S.reports.length >= POLICY.reportCap && !S.me.reported) { toast('참여 인원이 다 찼어요. 마음만으로도 고마워요.'); return false; }
+    return true;
+  }
+  $('sendLink').addEventListener('click', function () { if (!beforeSend()) return; S.me.pendingRemit = true; toast('송금 앱이 열렸다고 생각해 주세요 (실제로 보내지 않아요)'); show('s18', true); });
+  $('copyAcc').addEventListener('click', function () { if (!beforeSend()) return; S.me.pendingRemit = true; toast('계좌번호를 복사했어요 (시연)'); });
+  $('sendAcc').addEventListener('click', function () { if (!beforeSend()) return; S.me.pendingRemit = true; show('s18', true); });
+
+  /* ---------- 18 보냈어요 (FR-17 · FR-18 · FR-19 · FR-20) ---------- */
+  var nick = $('nick');
+  nick.addEventListener('input', function () { $('nickCount').textContent = nick.value.length; err('nick', ''); });
+  money($('sentAmt'), function () { err('sentAmt', ''); });
+  $('sentBtn').addEventListener('click', function () {
+    if (ended()) { $('endedNote').classList.remove('hidden'); return; }       // 끝난 뒤 신고는 받지 않음
+    var n = nick.value.trim(), v = num($('sentAmt').value), ok = true;
+    if (!n) { err('nick', '주인공이 알아볼 별명을 써 주세요.'); ok = false; }
+    var m = amountError(v); err('sentAmt', m); if (m) ok = false;
+    if (!ok) return;
+    function save() {
+      var mine = S.reports.filter(function (r) { return r.id === S.me.id; })[0];
+      if (mine) { mine.nick = n; mine.amount = v; } else S.reports.push({ id: S.me.id, nick: n, amount: v });  // 같은 휴대폰은 자기 신고만 고침
+      S.me.nick = n; S.me.reported = true; S.me.pendingRemit = false;
+      if (total() >= S.target) { S.status = 'full'; S.endReason = 'full'; }                      // 목표 도달 시 자동 종료
+      show('s19', true);
+    }
+    if (v > S.target * POLICY.bigRatio && v !== S.me.planned) { confirmBig(v, save); return; }
+    save();
+  });
+
+  window.addEventListener('hashchange', function () { var id = location.hash.slice(1); var cur = document.querySelector('[data-screen].active'); if (document.querySelector('[data-screen="' + id + '"]') && (!cur || cur.dataset.screen !== id)) show(id, false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
+
+  window.__wm = { state: function () { return S; }, recos: recos };   // 검증용
+  setPeople(6); collect(); S.target = num($('target').value);
+  var start = (location.hash || '').replace('#', '');
+  show(document.querySelector('[data-screen="' + start + '"]') ? start : 's00', start === 's15' ? 'link' : false);
+})();
+</script>
+</body>
+</html>

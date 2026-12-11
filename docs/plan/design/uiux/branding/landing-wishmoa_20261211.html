@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wishmoa. 마음을 모아, 원하는 선물로.</title>
+<!-- 기획 담당자 개인 제안 랜딩 시안 (2026-12-11). 팀 랜딩(landing/landing.html)의 내용 구성을 따르고 브랜딩만 새로 입힘. 사진 없음 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--paper:#FFF7F5;--white:#FFFFFF;--line:#EADFDB;--soft:#FDECE9;--peach:#F8C4BC;--rosy:#F4978E;--press:#E8857B;--accent:#9E4A43;--ink:#34312E;--ink-2:#6B655F;--ink-3:#7A746E;--en:'Plus Jakarta Sans',Pretendard,sans-serif;--r-s:2px;--r-m:6px;--r-l:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo',sans-serif;font-size:17px;line-height:1.5;letter-spacing:-0.01em;word-break:keep-all}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 48px}
+h1,h2,h3,p{margin:0}
+h1{font-size:64px;line-height:1.2;letter-spacing:-0.03em;font-weight:700}
+h2{font-size:44px;line-height:1.3;letter-spacing:-0.025em;font-weight:700}
+h3{font-size:21px;line-height:1.38;letter-spacing:-0.02em;font-weight:700}
+.lead{font-size:20px;line-height:1.6;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 28px;border-radius:var(--r-m);background:var(--rosy);color:var(--ink);font-weight:700;font-size:17px;text-decoration:none;border:0}
+.btn:hover{background:var(--press)}
+.btn:focus-visible,.nav a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav ul{list-style:none;display:flex;gap:32px;margin:0;padding:0;font-size:15px}
+.nav ul a{text-decoration:none;color:var(--ink-2)}.nav ul a:hover{color:var(--ink)}
+.nav .start{display:inline-block;padding:12px 0;font-weight:700;color:var(--ink)!important;text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{padding:96px 0 120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:center}
+.hero .lead{margin-top:28px;max-width:500px}
+.hero .actions{margin-top:44px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.hero .actions small{font-size:14px;color:var(--ink-2)}
+.hero .stage{background:var(--soft);padding:48px 0;display:flex;justify-content:center;border-radius:var(--r-l)}
+
+/* phone */
+.phone{width:320px;background:var(--white);border:1px solid var(--line);border-radius:28px;padding:18px 18px 20px}
+.ph-top{display:flex;justify-content:space-between;align-items:center;height:24px}
+.ph-top svg{display:block}
+.dday{font-size:13px;font-weight:500;color:var(--accent)}
+.ph-gift{margin-top:14px;aspect-ratio:4/3;background:var(--paper);border-radius:var(--r-m);display:grid;place-items:center}
+.ph-gift span{font-size:13px;color:var(--ink-3)}
+.ph-title{font-size:20px;line-height:1.38;letter-spacing:-0.02em;font-weight:700;margin-top:16px}
+.ph-name{font-size:15px;margin-top:2px}
+.ph-meta{font-size:13px;color:var(--ink-2);margin-top:2px}
+.phone hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.ph-q{font-size:16px;font-weight:700;letter-spacing:-0.02em}
+.ph-sub{font-size:13px;color:var(--ink-2);margin-top:2px}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.amt{height:44px;border:1px solid var(--line);border-radius:var(--r-m);display:grid;place-items:center;font-size:14px;font-weight:500;background:var(--white);white-space:nowrap;letter-spacing:-0.02em}
+.amt.on{border:1.5px solid var(--ink);background:var(--soft)}
+.ph-cta{height:48px;border-radius:var(--r-m);background:var(--rosy);display:grid;place-items:center;font-weight:700;font-size:16px}
+.ph-skip{font-size:13px;color:var(--ink-2);text-align:center;margin-top:10px}
+
+/* facts */
+.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white)}
+.facts ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.facts li{padding:32px 24px 32px 0;border-right:1px solid var(--line);padding-left:24px}
+.facts li:first-child{padding-left:0}.facts li:last-child{border-right:0}
+.facts b{display:block;font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.facts span{display:block;font-size:15px;color:var(--ink-2);margin-top:4px}
+
+section.block{padding:128px 0}
+.sec-head{max-width:720px;margin-bottom:64px}
+.sec-head p{margin-top:20px}
+
+/* problem */
+.problems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+.problems div{border-top:1px solid var(--ink);padding-top:24px}
+.problems p{font-size:15px;color:var(--ink-2);margin-top:12px;line-height:1.6}
+
+/* steps */
+.how{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.step .no{font-family:var(--en);font-size:15px;font-weight:600;color:var(--ink-3)}
+.step .who{font-size:14px;color:var(--ink-2);margin-left:8px}
+.step h3{margin-top:12px}
+.step>p{font-size:15px;color:var(--ink-2);margin-top:10px;line-height:1.6}
+.frag{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l);padding:20px;min-height:236px;display:flex;flex-direction:column;gap:10px}
+.frag .row{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:10px 0;border-bottom:1px solid var(--line)}
+.frag .row:last-child{border-bottom:0}
+.frag .row span:first-child{color:var(--ink-2)}
+.frag .row b{font-weight:700}
+.share{background:var(--white);border:1px solid var(--line);border-radius:var(--r-m);padding:16px}
+.share svg{display:block}
+.share .t{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin-top:12px}
+.share .s{font-size:14px;color:var(--ink-2);margin-top:2px}
+.bubble{align-self:flex-end;background:var(--white);border:1px solid var(--line);border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:14px;max-width:88%}
+.frag .amts{margin:4px 0}
+.frag .ph-cta{margin-top:auto}
+
+/* trust */
+.trust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:80px;align-items:start}
+.hidden-list{list-style:none;margin:32px 0 0;padding:0}
+.hidden-list li{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.hidden-list li span:last-child{color:var(--ink-2)}
+.trust-items div{padding:28px 0;border-top:1px solid var(--line)}
+.trust-items div:first-child{border-top:0;padding-top:0}
+.trust-items p{font-size:16px;color:var(--ink-2);margin-top:8px;line-height:1.6}
+.rule{display:block;margin-top:12px;font-size:15px;color:var(--ink)}
+.rule::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-right:10px;vertical-align:middle}
+
+/* before after */
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.compare>div{padding:32px 40px 8px 0}
+.compare>div+div{padding-left:40px;border-left:1px solid var(--line)}
+.compare .label{font-size:15px;color:var(--ink-2)}
+.compare h3{margin-top:4px}
+.compare ul{list-style:none;margin:24px 0 0;padding:0}
+.compare li{padding:18px 0;border-top:1px solid var(--line)}
+.compare li b{display:block;font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.compare li span{display:block;font-size:15px;color:var(--ink-2);margin-top:4px}
+.compare .now b::after{content:'.';color:var(--rosy);font-family:var(--en)}
+
+/* closing */
+.closing{background:var(--rosy);padding:128px 0}
+.closing h2{max-width:640px}
+.closing p{margin-top:20px;font-size:19px}
+.closing .btn{margin-top:40px;background:var(--white)}
+.closing .btn:hover{background:var(--paper)}
+.closing .chips{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}
+
+footer{padding:48px 0 64px;font-size:14px;color:var(--ink-2)}
+footer .wrap{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
+footer p{max-width:620px;line-height:1.6}
+footer .note{margin-top:12px;font-size:13px;color:var(--ink-3)}
+
+@media (max-width:900px){
+ .wrap{padding:0 24px}
+ body{font-size:16px}
+ h1{font-size:40px} h2{font-size:30px} .lead{font-size:17px}
+ .nav ul li:not(:last-child){display:none}
+ .hero{padding:56px 0 72px}
+ .hero .wrap{grid-template-columns:minmax(0,1fr);gap:48px}
+ .hero .stage{padding:32px 16px}
+ .phone{width:100%;max-width:320px}
+ .facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facts li{padding:24px 16px 24px 0!important;border-right:0;border-bottom:1px solid var(--line)}
+ .facts li:nth-child(even){padding-left:16px!important;border-left:1px solid var(--line)}
+ .facts li:nth-last-child(-n+2){border-bottom:0}
+ section.block{padding:80px 0}
+ .sec-head{margin-bottom:40px}
+ .problems,.steps,.trust,.compare{grid-template-columns:minmax(0,1fr);gap:40px}
+ .compare>div,.compare>div+div{padding:28px 0 8px;border-left:0}
+ .compare>div+div{border-top:1px solid var(--ink)}
+ .closing{padding:80px 0}
+}
+</style></head><body>
+
+<nav class="nav" aria-label="주 메뉴"><div class="wrap">
+  <a href="#top" aria-label="wishmoa. 맨 위로"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="96" height="26" role="img" aria-label="wishmoa."><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></a>
+  <ul><li><a href="#how">쓰는 법</a></li><li><a href="#trust">안심하고 쓰는 이유</a></li><li><a href="#start" class="start">시작하기</a></li></ul>
+</div></nav>
+
+<main id="top">
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>마음을 모아,<br>원하는 선물로.</h1>
+    <p class="lead">갖고 싶은 선물 하나를 올리고 단톡방에 링크를 보내요. 친구들은 형편대로 보태고, 그 마음이 모여 선물 하나가 돼요.</p>
+    <div class="actions">
+      <a class="btn" href="#start">카카오로 시작하기</a>
+      <small>친구가 보낸 링크로 왔다면 로그인 없이 볼 수 있어요</small>
+    </div>
+  </div>
+  <div class="stage" aria-label="친구가 받는 초대 화면 예시">
+    <div class="phone">
+      <div class="ph-top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="70" height="19" aria-hidden="true"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg><span class="dday">D-3</span></div>
+      <div class="ph-gift"><span>주인공이 올린 선물 사진</span></div>
+      <p class="ph-title">민지 님의 생일 선물</p>
+      <p class="ph-name">무선 이어폰</p>
+      <p class="ph-meta">12월 20일 밤 12시까지</p>
+      <hr>
+      <p class="ph-q">얼마나 보탤까요?</p>
+      <p class="ph-sub">부담 없는 금액만큼 마음을 전해 주세요.</p>
+      <div class="amts"><span class="amt">1만 원</span><span class="amt on">3만 원</span><span class="amt">5만 원</span><span class="amt">직접 입력</span></div>
+      <div class="ph-cta">3만 원 보태기</div>
+      <p class="ph-skip">참여하지 않아도 괜찮아요.</p>
+    </div>
+  </div>
+</div></header>
+
+<div class="facts"><div class="wrap"><ul>
+  <li><b>돈은 주인공 통장으로</b><span>저희가 돈을 맡아 두지 않아요</span></li>
+  <li><b>누가 얼마 냈는지 비공개</b><span>친구끼리 금액이 보이지 않아요</span></li>
+  <li><b>링크 하나로 끝</b><span>친구는 앱 설치 없이 열어요</span></li>
+  <li><b>못 보태도 괜찮아요</b><span>보태기는 마음이 갈 때만</span></li>
+</ul></div></div>
+
+<section class="block"><div class="wrap">
+  <div class="sec-head"><h2>고마운 선물인데,<br>왜 매번 아쉬울까요?</h2><p class="lead">친구끼리 비슷한 금액을 주고받는 생일. 마음은 충분한데 선물은 자꾸 엇갈려요.</p></div>
+  <div class="problems">
+    <div><h3>정말 갖고 싶은 건 한 사람이 사 주기엔 너무 비싸요</h3><p>주고받는 금액은 정해져 있는데, 원하는 선물은 그보다 몇 배 커요.</p></div>
+    <div><h3>고마운데, 이미 있는 거라 서랍에 넣어 뒀어요</h3><p>취향에 안 맞거나 겹치는 선물이 쌓여요. 고르는 친구도 매번 고민이에요.</p></div>
+    <div><h3>이거 사 줘, 먼저 말하기는 좀 민망해요</h3><p>갖고 싶은 게 분명해도 직접 부탁하는 건 부담스러워요.</p></div>
+  </div>
+</div></section>
+
+<section class="block how" id="how"><div class="wrap">
+  <div class="sec-head"><h2>올리고, 알리고,<br>함께 채워요</h2></div>
+  <div class="steps">
+    <div class="step">
+      <p><span class="no">1</span><span class="who">생일 주인공</span></p>
+      <h3>갖고 싶은 선물을 올려요</h3>
+      <p>사진과 선물 이름, 생일 날짜를 넣어요. 함께할 친구 수를 정하면 한 사람 몫이 얼마쯤인지 바로 보여요.</p>
+      <div class="frag" aria-label="선물 올리기 화면 조각">
+        <div class="row"><span>선물</span><b>무선 이어폰</b></div>
+        <div class="row"><span>마감</span><b>12월 20일 밤 12시</b></div>
+        <div class="row"><span>함께할 친구</span><b>6명</b></div>
+        <div class="row"><span>한 사람 몫</span><b>약 3만 원</b></div>
+      </div>
+    </div>
+    <div class="step">
+      <p><span class="no">2</span><span class="who">생일 주인공</span></p>
+      <h3>단톡방에 링크를 보내요</h3>
+      <p>카카오톡으로 보내기 한 번이면 끝이에요. 친구들은 앱을 깔지 않고 선물 카드를 바로 열어 봐요.</p>
+      <div class="frag" aria-label="단톡방 공유 화면 조각">
+        <div class="share"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="70" height="19" aria-hidden="true"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg><p class="t">민지 님의 생일 선물</p><p class="s">갖고 싶은 선물을 함께 채워 주세요</p></div>
+        <p class="bubble">와 이거 갖고 싶다고 했던 거, 나도 보탤게</p>
+      </div>
+    </div>
+    <div class="step">
+      <p><span class="no">3</span><span class="who">친구들</span></p>
+      <h3>형편대로 보태요</h3>
+      <p>추천 금액을 누르거나 직접 써요. 쓰던 송금 앱으로 주인공에게 바로 보내고 보냈어요만 알려 주면 돼요.</p>
+      <div class="frag" aria-label="보태기 화면 조각">
+        <p class="ph-q">얼마나 보탤까요?</p>
+        <div class="amts"><span class="amt">1만 원</span><span class="amt on">3만 원</span><span class="amt">5만 원</span><span class="amt">직접 입력</span></div>
+        <div class="ph-cta">3만 원 보태기</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="block" id="trust"><div class="wrap trust">
+  <div>
+    <h2>돈 이야기,<br>어색하지 않게</h2>
+    <p class="lead" style="margin-top:20px">주인공도 친구도 편하도록 만들었어요. 친구 화면에는 이것들이 보이지 않아요.</p>
+    <ul class="hidden-list">
+      <li><span>선물 가격</span><span>안 보여요</span></li>
+      <li><span>목표 금액</span><span>안 보여요</span></li>
+      <li><span>친구별 금액</span><span>안 보여요</span></li>
+    </ul>
+  </div>
+  <div class="trust-items">
+    <div><h3>돈은 주인공 통장으로</h3><p>저희가 중간에서 돈을 맡지 않아요. 친구는 쓰던 송금 앱으로 직접 보내요.</p></div>
+    <div><h3>한 사람 몫을 알려 줘요</h3><p>함께할 인원을 정하면 추천 금액이 나와요. 더 보태든 덜 보태든 자유예요.</p></div>
+    <div><h3>모자라도, 남아도 미리 정해 둬요</h3><p>열기 전에 주인공이 기준을 정해요. 친구는 링크에서 그 기준을 먼저 보고 보태요.</p>
+      <span class="rule">모자라면 주인공이 채워서 원래 선물을 사요</span><span class="rule">남으면 선물에 같이 써요</span></div>
+    <div><h3>고마운 마음은 카드로 돌려줘요</h3><p>선물을 받은 뒤 마무리 카드를 만들어 단톡방에 고마움을 전해요.</p></div>
+  </div>
+</div></section>
+
+<section class="block" style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><h2>같은 마음,<br>다른 생일 선물</h2></div>
+  <div class="compare">
+    <div><p class="label">지금까지의 생일</p><h3>친구마다 따로 고른 작은 선물 여러 개</h3>
+      <ul>
+        <li><b>겹치거나 취향에 안 맞기도 해요</b><span>고마운데 쓰지 않는 선물이 생겨요</span></li>
+        <li><b>갖고 싶은 건 결국 내 돈으로</b><span>한 사람이 사 주기엔 너무 비싸요</span></li>
+        <li><b>뭐 갖고 싶어, 묻기도 답하기도 어색해요</b><span>주는 친구도 고르는 데 시간을 써요</span></li>
+      </ul></div>
+    <div class="now"><p class="label">wishmoa.와 함께하는 생일</p><h3>함께 채우는 선물 하나</h3>
+      <ul>
+        <li><b>정말 갖고 싶던 선물 하나를 받아요</b><span>여러 사람 마음이 한곳에 모여요</span></li>
+        <li><b>부탁하지 않아도 링크가 대신 말해 줘요</b><span>원하는 선물이 카드에 적혀 있어요</span></li>
+        <li><b>친구는 고민 없이, 형편대로 보태요</b><span>금액은 서로 보이지 않아요</span></li>
+      </ul></div>
+  </div>
+</div></section>
+
+<section class="closing" id="start"><div class="wrap">
+  <h2>이번 생일엔 원하는 선물을 받아 봐요</h2>
+  <p>갖고 싶은 선물 하나만 정하면 시작할 수 있어요. 곧 시범 운영을 시작해요.</p>
+  <a class="btn" href="#top">선물 올리러 가기</a>
+  <div class="chips"><span>친구는 로그인 없이</span><span>돈은 주인공 통장으로</span><span>금액은 비공개</span></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="88" height="24" role="img" aria-label="wishmoa."><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg>
+    <p style="margin-top:12px;font-family:var(--en);font-size:14px">Little wishes, bigger smiles.</p></div>
+  <div><p>시범 운영을 준비하는 서비스예요. 화면과 문구는 바뀔 수 있어요. 만 14세 이상만 쓸 수 있어요. 카카오톡은 카카오의 상표예요.</p>
+    <p class="note">기획 담당자 개인 제안 시안. 서비스 이름 wishmoa.는 가칭. 모인 정도 표시는 FR-27 결정 전이라 넣지 않음</p></div>
+</div></footer>
+</body></html>

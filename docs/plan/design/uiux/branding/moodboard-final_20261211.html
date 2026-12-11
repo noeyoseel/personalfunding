@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wishmoa. 최종 무드보드 (2026-12-11)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--paper:#FFF7F5;--white:#FFFFFF;--line:#EADFDB;--soft:#FDECE9;--peach:#F8C4BC;--rosy:#F4978E;--press:#E8857B;--accent:#9E4A43;--ink:#34312E;--ink-2:#6B655F;--ink-3:#7A746E;--dis-bg:#EEEBE7;--dis-tx:#9A948E;--en:'Plus Jakarta Sans',Pretendard,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo',sans-serif;font-size:16px;line-height:1.5;letter-spacing:-0.01em;word-break:keep-all}
+.wrap{max-width:1280px;margin:0 auto;padding:72px 48px 96px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px}
+.head h1{font-size:40px;line-height:1.3;letter-spacing:-0.02em;font-weight:700;margin:0}
+.head p{margin:0;font-size:14px;color:var(--ink-2);text-align:right}
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:120px;gap:16px}
+.tile{padding:24px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.t-hero{grid-column:1/7;grid-row:1/5;background:var(--rosy);padding:40px}
+.t-hero .wm{font-family:var(--en);font-weight:600;font-size:112px;letter-spacing:-0.035em;line-height:1;margin:0}
+.t-hero .en{font-family:var(--en);font-weight:500;font-size:22px;margin:16px 0 0}
+.t-hero .tag{font-size:14px;margin:0}
+.t-photo{background:var(--line);color:var(--ink-2);font-size:14px}
+.t-photo b{display:block;color:var(--ink);font-weight:500;font-size:15px;margin-bottom:4px}
+.t-photo .need{font-size:13px;color:var(--ink-3)}
+.p1{grid-column:7/10;grid-row:1/4}
+.p2{grid-column:10/13;grid-row:8/10}
+.p3{grid-column:7/10;grid-row:7/10}
+.t-ko{grid-column:10/13;grid-row:1/3;background:var(--white);border:1px solid var(--line)}
+.t-ko .big{font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1.38;margin:0}
+.t-ko .sm{font-size:15px;color:var(--ink-2);margin:8px 0 0}
+.t-voice{grid-column:7/10;grid-row:4/5;background:var(--accent);color:var(--white);justify-content:center}
+.t-voice p{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.t-colors{grid-column:1/10;grid-row:5/7;background:var(--white);border:1px solid var(--line);flex-direction:row;gap:0;padding:0}
+.sw{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 12px;font-size:12.5px;min-width:0}
+.sw b{font-weight:500;font-size:13px}.sw code{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:0}
+.sw.wide{flex:2.2}
+.t-ui{grid-column:10/13;grid-row:3/6;background:var(--white);border:1px solid var(--line);justify-content:flex-start;gap:12px}
+.t-ui .q{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0}
+.t-ui .s{font-size:14px;color:var(--ink-2);margin:0}
+.amts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.amt{height:44px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:15px;font-weight:500;background:var(--white)}
+.amt.on{border:1.5px solid var(--ink);background:var(--soft)}
+.cta{height:52px;border-radius:6px;background:var(--rosy);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:17px;margin-top:auto}
+.skip{font-size:13px;color:var(--ink-2);text-align:center;margin:0}
+.t-type{grid-column:1/4;grid-row:7/10;background:var(--white);border:1px solid var(--line);justify-content:flex-start;gap:20px}
+.t-type .aa{font-family:var(--en);font-weight:600;font-size:72px;letter-spacing:-0.035em;line-height:1;margin:0}
+.t-type .ga{font-size:72px;font-weight:700;line-height:1;margin:0;letter-spacing:-0.02em}
+.t-type .spec{font-size:13px;color:var(--ink-3);margin:4px 0 0}
+.t-logo{grid-column:4/7;grid-row:7/10;background:var(--soft);justify-content:flex-start;gap:28px}
+.icons{display:flex;align-items:flex-end;gap:16px}
+.icons svg{display:block}
+.marks{display:flex;flex-direction:column;gap:10px}
+.marks svg{display:block}
+.cap{font-size:13px;color:var(--ink-3);margin:0}
+.t-dot{grid-column:7/10;grid-row:span 2;background:var(--white);border:1px solid var(--line);align-items:flex-start}
+.t-dot .dot{width:56px;height:56px;border-radius:50%;background:var(--rosy)}
+.t-dot p{margin:0;font-size:15px;color:var(--ink-2)}
+.t-dot b{display:block;color:var(--ink);font-weight:700;font-size:17px;margin-bottom:4px}
+.t-words{grid-column:10/13;grid-row:6/8;background:var(--paper);border:1px solid var(--line);justify-content:center;gap:10px}
+.t-words p{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;line-height:1.38}
+.t-words span{display:block;font-family:var(--en);font-weight:500;font-size:13px;color:var(--ink-3);letter-spacing:0}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:56px;padding-top:32px;border-top:1px solid var(--line)}
+.notes h2{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0 0 8px}
+.notes ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink-2)}.notes li{margin:4px 0}
+@media (max-width:1000px){
+ .wrap{padding:48px 24px 72px}
+ .head{flex-direction:column;align-items:flex-start}.head p{text-align:left}.head h1{font-size:30px}
+ .board{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+ .t-photo{min-height:180px}
+ .tile{grid-column:auto!important;grid-row:auto!important;min-height:200px}
+ .t-hero,.t-colors,.t-ui,.t-type,.t-logo{grid-column:1/-1!important}
+ .t-hero{min-height:320px;padding:28px}.t-hero .wm{font-size:64px}
+ .t-colors{flex-wrap:wrap}.sw,.sw.wide{flex:1 1 33%;min-height:96px}
+ .t-voice{grid-column:1/-1!important;min-height:auto}
+ .notes{grid-template-columns:1fr}
+}
+</style></head><body>
+<div class="wrap">
+<div class="head">
+  <h1>wishmoa. 무드보드</h1>
+  <p>최종안, 로고 A와 로지 코랄 톤<br>2026년 12월 11일, 기획 담당자 개인 제안, 팀 상의 전, 서비스 이름은 가칭</p>
+</div>
+
+<div class="board">
+  <div class="tile t-hero">
+    <p class="tag">Warm Minimalism, 절제된 따뜻함</p>
+    <div><p class="wm">wishmoa.</p><p class="en">Little wishes, bigger smiles.</p></div>
+  </div>
+
+  <div class="tile t-photo p1"><span class="need">사진 필요</span><div><b>포장된 선물 상자</b>무명천이나 결이 보이는 종이로 싼 상자 하나. 자연광, 위에서, 배경은 비움</div></div>
+
+  <div class="tile t-ko"><p class="big">마음을 모아,<br>원하는 선물로.</p><p class="sm">친구들과 함께 만드는 나만의 생일 선물.</p></div>
+
+  <div class="tile t-ui">
+    <p class="q">얼마나 보탤까요?</p>
+    <p class="s">부담 없는 금액만큼 마음을 전해 주세요.</p>
+    <div class="amts"><span class="amt">1만 원</span><span class="amt on">3만 원</span><span class="amt">5만 원</span><span class="amt">직접 입력</span></div>
+    <div class="cta">3만 원 보태기</div>
+    <p class="skip">참여하지 않아도 괜찮아요.</p>
+  </div>
+
+  <div class="tile t-voice"><p>참여하지 않아도 괜찮아요.</p></div>
+
+  <div class="tile t-photo p3"><span class="need">사진 필요</span><div><b>손글씨 카드</b>짧은 축하 문장이 적힌 카드와 연필. 따뜻한 흰 바탕, 그림자는 부드럽게</div></div>
+
+  <div class="tile t-logo">
+    <div class="icons">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><text x="14" y="43" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="32" font-weight="600" letter-spacing="-1.1" fill="#34312E">w.</text></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="앱 아이콘 작은 크기"><rect width="64" height="64" rx="14" fill="#F4978E"/><text x="14" y="43" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="32" font-weight="600" letter-spacing="-1.1" fill="#34312E">w.</text></svg>
+    </div>
+    <div class="marks">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="177" height="48" role="img" aria-label="글자 로고 48px"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="88" height="24" role="img" aria-label="글자 로고 24px"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg>
+    </div>
+    <p class="cap">로고 A안. 소문자 글자와 로지 코랄 마침표 하나. 이 점이 여러 사람의 마음이 모인 자리라는 유일한 그래픽 모티프</p>
+  </div>
+
+  <div class="tile t-colors" aria-label="브랜드 색">
+    <div class="sw wide" style="background:var(--rosy)"><b>로지 코랄</b><code>#F4978E</code>로고, 주 버튼</div>
+    <div class="sw" style="background:var(--peach)"><b>피치 로즈</b><code>#F8C4BC</code></div>
+    <div class="sw" style="background:var(--soft)"><b>연로지</b><code>#FDECE9</code></div>
+    <div class="sw" style="background:var(--paper)"><b>따뜻한 흰색</b><code>#FFF7F5</code></div>
+    <div class="sw" style="background:var(--accent);color:#fff"><b>깊은 로즈</b><code>#9E4A43</code></div>
+    <div class="sw" style="background:var(--ink);color:#fff"><b>차콜</b><code>#34312E</code></div>
+  </div>
+
+  <div class="tile t-photo p2"><span class="need">사진 필요</span><div><b>생활 소품</b>도자기 컵이나 린넨처럼 결이 보이는 물건 하나</div></div>
+
+  <div class="tile t-type">
+    <div><p class="aa">Aa</p><p class="spec">Plus Jakarta Sans SemiBold 600<br>글자 로고, 영문 태그라인</p></div>
+    <div><p class="ga">가</p><p class="spec">Pretendard Bold 700, Regular 400<br>화면 제목과 본문</p></div>
+  </div>
+
+  <div class="tile t-words">
+    <p>따뜻하되 귀엽지 않게<span>Warm, not cute.</span></p>
+    <p>간결하되 차갑지 않게<span>Minimal, not cold.</span></p>
+    <p>즐겁되 요란하지 않게<span>Joyful, not loud.</span></p>
+  </div>
+</div>
+
+<div class="notes">
+  <div><h2>확정한 것</h2><ul><li>로고는 A안, 글자만. 앱 아이콘은 w.</li><li>색은 로지 코랄 톤. 버튼 글자는 차콜(대비 5.95)</li><li>글꼴은 Plus Jakarta Sans 600과 Pretendard</li></ul></div>
+  <div><h2>쓰는 원칙</h2><ul><li>로지 코랄은 한 화면에 한 번, 주 버튼에만</li><li>로지 코랄을 글자색으로 쓰지 않음. 작은 강조는 깊은 로즈</li><li>하트, 풍선, 캐릭터, 그라데이션은 쓰지 않음</li></ul></div>
+  <div><h2>남은 일</h2><ul><li>사진 세 칸은 실제 사진이나 생성 이미지로 채워야 함</li><li>로고의 로지 코랄 마침표는 흰 바탕에서 흐린 편(대비 2.06). 실제 휴대폰에서 확인 필요</li><li>팀 상의 뒤 서비스 이름 확정</li></ul></div>
+</div>
+</div>
+</body></html>
