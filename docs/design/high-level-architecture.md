@@ -329,7 +329,9 @@ docs/design/sequence/api-sequence-traceability.md (API 42개 ↔ 시퀀스 추�
   서버 한도와 같은 값(10MB · 2048px)  
 - **카카오톡 안 브라우저 대응**: `100dvh` · 안전 영역, `window.open` 금지, 송금 앱 이동은 `location.href`,  
   외부 브라우저 전환(`kakaotalk://web/openExternal`)은 보조 버튼으로만  
-- **스타일**: 스타일 가이드(`docs/plan/design/uiux/style-guide_20261209.md`)의 색 · 대비 값을 CSS 변수로 옮김. 무거운 UI 라이브러리 미사용  
+- **스타일**: 팀 확정 브랜딩(wishmoa, `docs/plan/design/uiux/branding/moodboard-final_20261211.html`)의 색 · 글꼴 · 로고를  
+  CSS 변수로 옮김(로지 코랄 #F4978E, 페이퍼 #FFF7F5, 차콜 #34312E, 딥로즈 #9E4A43). 무거운 UI 라이브러리 미사용.  
+  예전 노랑 스타일 가이드(`style-guide_20261209.md`)는 화면 구성 참고용으로만 씀  
 - **선정 이유**  
   1. Static Content Hosting 패턴: 빌드 결과가 정적 파일이라 S3 + CloudFront로 서버 없이 제공(비용 · 3초 목표)  
   2. 링크 미리보기는 서버가 만들어야 하지만 `share` 미리보기 경로가 맡으므로 SSR(Server Side Rendering) 프레임워크가 필요 없음  
@@ -1320,8 +1322,9 @@ flowchart LR
 | HighLevel 리뷰 반영 결과표 | `docs/design/high-level-architecture-review.md` |
 | PRD | `docs/plan/design/PRD_20261209.md` |
 | 유저스토리 | `docs/plan/design/userstory_20261209.md` |
-| UI/UX 설계서 · 스타일 가이드 | `docs/plan/design/uiux/uiux_20261209.md`, `docs/plan/design/uiux/style-guide_20261209.md` |
-| 프로토타입 (시연용) | `docs/plan/design/uiux/prototype/` |
+| UI/UX 설계서 | `docs/plan/design/uiux/uiux_20261209.md` |
+| 브랜딩 (색 · 글꼴 · 로고, 팀 확정) | `docs/plan/design/uiux/branding/moodboard-final_20261211.html`, `branding/wishmoa-logoA*_20261211.svg` |
+| 프로토타입 (시연용, 팀 확정) | `docs/plan/design/uiux/branding/prototype-v0.2/` (공개 주소 https://wishmoa.netlify.app/prototype/) |
 
 ### 16.4 리뷰 요청 (멀티 리뷰 담당)
 
@@ -1354,3 +1357,4 @@ flowchart LR
 | v0.1 | 2026-12-11 | 아키 | 초기 작성 (멀티 리뷰 전). 9장은 AI 서비스 설계서 반영, ADR-016 반영 완료 | - |
 | v0.2 | 2026-12-11 | 아키 | 멀티 리뷰 반영(높음 11 · 중간 · 낮음). 실행 방식 · 시험 계층, `/i/*` 규칙, 노드 3대 비용 재계산, Terraform, 주기 작업 경보, 12.4 시험 기준, ADR-017 ~ 019 | 재리뷰 대기 |
 | v0.3 | 2026-12-11 | 아키 | 가디언 재리뷰 조건 반영: ADR-017 #4(친구용 % 처음 신고 금액 · 본인 제외 · 20 단위), 13.2.5 효과 문장 정정 · 대안 비교, 12.4.4 판정 용어 · 시험 케이스 4개 · 시뮬레이션 결과 | 가디언 재확인 대기 |
+| v0.3.1 | 2026-12-11 | 클로니 | wishmoa 브랜딩 확정 반영: 스타일 출처를 무드보드 최종안으로, 참고 문서의 프로토타입 경로를 prototype-v0.2로 변경 (설계 내용 변경 없음) | - |
