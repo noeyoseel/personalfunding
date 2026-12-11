@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wishmoa. 브랜딩 프리뷰 v0.3 로지 코랄 (2026-12-11)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--paper:#FFF7F5;--line:#EADFDB;--soft:#FDECE9;--peach:#F8C4BC;--coral:#F4978E;--coral-ink:#F4978E;--coral-press:#E8857B;--ink:#34312E;--ink-2:#6B655F;--ink-3:#7A746E;--accent:#9E4A43;--dis-bg:#EEEBE7;--dis-tx:#9A948E;--r-s:2px;--r-m:6px;--r-l:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo',sans-serif;font-size:16px;line-height:1.5;letter-spacing:-0.01em;word-break:keep-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 48px}
+header.top{padding:120px 0 96px}
+.eyebrow{font-size:14px;color:var(--ink-2);margin:0 0 24px}
+h1{font-size:56px;line-height:1.2;letter-spacing:-0.03em;font-weight:700;margin:0 0 24px}
+.lead{font-size:20px;line-height:1.6;color:var(--ink-2);max-width:640px;margin:0}
+section{padding:96px 0;border-top:1px solid var(--line)}
+.sec-no{font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-size:14px;color:var(--ink-3);margin:0 0 12px}
+h2{font-size:40px;line-height:1.3;letter-spacing:-0.02em;font-weight:700;margin:0 0 16px}
+.sec-lead{font-size:17px;color:var(--ink-2);max-width:680px;margin:0 0 56px}
+h3{font-size:20px;line-height:1.38;letter-spacing:-0.02em;font-weight:700;margin:0 0 8px}
+p{margin:0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--ink-2);letter-spacing:0}
+.principles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px;margin-top:8px}
+.principles .ko{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.38}
+.principles .en{font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-size:15px;color:var(--ink-3);margin-top:4px}
+.principles .why{font-size:15px;color:var(--ink-2);margin-top:12px}
+.keywords{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:64px;font-size:17px}
+.keywords span{padding-bottom:4px;border-bottom:1px solid var(--ink)}
+.mood{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:240px 200px;gap:16px}
+.mood>div{padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.m-coral{background:var(--coral);grid-row:span 2}
+.m-coral .t{font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-weight:600;font-size:64px;letter-spacing:-0.035em;color:var(--ink);line-height:1}
+.m-coral .s{font-family:'Plus Jakarta Sans', Pretendard, sans-serif;color:var(--ink);font-size:16px;margin-top:12px}
+.m-photo{background:var(--line);color:var(--ink-2);font-size:14px;line-height:1.5}
+.m-photo b{display:block;color:var(--ink);font-weight:500}
+.m-type{background:#fff;border:1px solid var(--line)}
+.m-type .big{font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1.38}
+.m-type .sm{font-size:14px;color:var(--ink-2);margin-top:8px}
+.m-peach{background:var(--peach)}
+.m-soft{background:var(--soft)}
+.mood-note{font-size:14px;color:var(--ink-2);margin-top:20px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.compare h3 small{font-weight:400;color:var(--ink-3);font-size:15px;margin-left:8px}
+.cmp{padding:40px;margin-top:16px;min-height:340px;display:flex;flex-direction:column;gap:24px}
+.cmp-logo{display:flex;align-items:center;gap:8px}
+.cmp-line{font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.cmp-chips{display:flex;gap:8px}.cmp-chips span{padding:10px 18px;font-size:15px;font-weight:500;background:#fff}
+.cmp-cta{padding:16px;text-align:center;font-weight:700;font-size:16px;margin-top:auto}
+.cmp-notes{margin:16px 0 0;padding-left:18px;color:var(--ink-2);font-size:15px}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.lg-col{padding:32px 24px 8px;border-right:1px solid var(--line)}
+.lg-col:last-child{border-right:0}.lg-col:first-child{padding-left:0}
+.lg-idea{font-size:15px;color:var(--ink-2);min-height:48px;margin-bottom:24px}
+.lg-cell{padding:20px 0;border-top:1px solid var(--line);min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.lg-cell svg{max-width:100%;height:auto}
+.lg-cell>svg{width:200px}
+.lg-icon{flex-direction:row;align-items:center;flex-wrap:wrap}.lg-icon .cell-name{width:100%}.lg-icon>svg{width:auto}
+.cell-name{font-size:13px;color:var(--ink-3)}
+.sizes{display:flex;align-items:flex-end;gap:16px 20px;flex-wrap:wrap}
+.sz{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.sz small{font-size:13px;color:var(--ink-3)}
+.sz-box{display:block;line-height:0}.sz-box svg{display:block}
+.lg-verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.lg-verdict ul{margin:8px 0 0;padding-left:18px;font-size:15px;color:var(--ink-2)}.lg-verdict li{margin:4px 0}
+.palette{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 24px}
+.palette li{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}
+.palette .chip{width:44px;height:44px;grid-row:span 3;border:1px solid rgba(52,49,46,.12)}
+.palette b{font-weight:500;font-size:15px}.palette .role{font-size:13px;color:var(--ink-2)}
+.ratio{display:flex;height:48px;margin:48px 0 8px}
+.ratio span{display:block}
+.ratio-cap{font-size:14px;color:var(--ink-2);margin-bottom:56px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--ink-2);font-size:14px}
+td.num{font-variant-numeric:tabular-nums}
+.mini{display:inline-block;padding:4px 10px;font-weight:500}
+.pass{color:#2F7D5B;font-weight:500}.fail{color:#9C2C6B;font-weight:500}
+.type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px}
+.wm-row{display:flex;flex-direction:column;gap:6px;padding:24px 0;border-top:1px solid var(--line)}
+.wm-row .label{font-size:13px;color:var(--ink-3)}
+.scale div{display:grid;grid-template-columns:120px 1fr;align-items:baseline;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.scale .spec{font-size:13px;color:var(--ink-3)}
+.motif{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;align-items:start}
+.motif figure{margin:0}.motif figcaption{font-size:14px;color:var(--ink-2);margin-top:12px}
+.share{aspect-ratio:2/1;background:var(--paper);border:1px solid var(--line);padding:32px;display:flex;flex-direction:column;justify-content:space-between}
+.share .who{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.38}
+.share .by{font-size:14px;color:var(--ink-2)}
+.closing{aspect-ratio:1;background:var(--coral);padding:24px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
+.closing .msg{font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1.38}
+.empty{aspect-ratio:1;background:var(--soft);display:grid;place-items:center}
+.phones{display:flex;gap:48px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.ph-wrap p.cap{font-size:14px;color:var(--ink-2);margin-top:16px;text-align:center}
+.phone{width:360px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:20px 20px 24px}
+.ph-top{display:flex;justify-content:space-between;align-items:center;height:28px}
+.dday{font-size:13px;font-weight:500;color:var(--accent)}
+.ph-photo{margin-top:16px;aspect-ratio:1/1;background:var(--soft);border-radius:var(--r-m);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--ink-2)}
+.ph-title{font-size:22px;line-height:1.38;letter-spacing:-0.02em;font-weight:700;margin:20px 0 0}
+.ph-gift{font-size:16px;margin-top:2px}
+.ph-meta{font-size:14px;color:var(--ink-2);margin-top:4px}
+.phone hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.ph-q{font-size:17px;font-weight:700;letter-spacing:-0.02em}
+.ph-sub{font-size:14px;color:var(--ink-2);margin-top:2px}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.amt{font:inherit;font-size:15px;font-weight:500;height:48px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:var(--r-m);padding:0 2px;white-space:nowrap;letter-spacing:-0.02em}
+.amt.on{border:1.5px solid var(--ink);background:var(--soft)}
+.cta{width:100%;height:52px;border:0;border-radius:var(--r-m);background:var(--coral-ink);color:var(--ink);font:inherit;font-size:17px;font-weight:700}
+.cta:active{background:var(--coral-press)}
+.cta:disabled{background:var(--dis-bg);color:var(--dis-tx)}
+.hint{font-size:13px;color:var(--ink-2);margin-top:8px;text-align:center}
+.skip{font-size:14px;color:var(--ink-2);margin-top:12px;text-align:center}
+.ui-notes{max-width:720px;margin:48px auto 0;padding-left:18px;color:var(--ink-2);font-size:15px}.ui-notes li{margin:6px 0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;counter-reset:r}
+.rules div{border-top:1px solid var(--ink);padding-top:16px}
+.rules p{font-size:15px;color:var(--ink-2);margin-top:6px}
+.answer{margin-top:64px;padding:40px;background:#fff;border:1px solid var(--line)}
+.answer p{font-size:17px;line-height:1.7;margin-top:12px}
+footer{padding:48px 0 96px;font-size:13px;color:var(--ink-3);border-top:1px solid var(--line)}
+@media (max-width:760px){
+ .wrap{padding:0 24px} header.top{padding:72px 0 56px} h1{font-size:36px} h2{font-size:30px} .lead{font-size:17px}
+ section{padding:64px 0} .sec-lead{margin-bottom:40px}
+ .principles,.compare,.type-grid,.rules,.lg-verdict{grid-template-columns:1fr}
+ .logos{grid-template-columns:minmax(0,1fr)} .lg-col{padding:32px 0 8px;border-right:0;border-bottom:1px solid var(--line)}
+ .mood{grid-template-columns:1fr 1fr;grid-template-rows:auto} .m-coral{grid-column:span 2;grid-row:auto;min-height:220px} .mood>div{min-height:150px}
+ .motif{grid-template-columns:1fr 1fr} .motif figure:first-child{grid-column:span 2}
+ .phone{width:100%;max-width:360px} .cmp{padding:24px}
+ table{font-size:14px} th:nth-child(3),td:nth-child(3){display:none}
+}
+</style></head><body>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">wishmoa. 가칭 / 브랜딩 프리뷰 v0.3 로지 코랄 / 2026년 12월 11일 / 기획 담당자 개인 제안, 팀 상의 전</p>
+  <h1>따뜻하되,<br>귀엽지 않게.</h1>
+  <p class="lead">v0.2의 로고, 글꼴, 화면 모양은 그대로 두고 색만 로지 코랄로 되돌린 비교본입니다. 색은 사랑스럽게, 모양은 절제되게 가는 조합입니다.</p>
+</header>
+
+<section><p class="sec-no">1</p><h2>방향과 핵심 키워드</h2>
+<p class="sec-lead">Warm Minimalism. 절제된 따뜻함. 장식이 아니라 여백, 글자, 색의 양으로 인상을 만듭니다.</p>
+<div class="principles">
+  <div><p class="ko">따뜻하되 귀엽지 않게.</p><p class="en">Warm, not cute.</p><p class="why">색은 로지 코랄이지만 리본, 하트, 캐릭터는 쓰지 않음.</p></div>
+  <div><p class="ko">간결하되 차갑지 않게.</p><p class="en">Minimal, not cold.</p><p class="why">바탕은 살짝 따뜻한 흰색, 글자는 차콜. 분홍은 바탕이 아니라 포인트로만.</p></div>
+  <div><p class="ko">즐겁되 요란하지 않게.</p><p class="en">Joyful, not loud.</p><p class="why">코랄은 한 화면에 한 번, 가장 중요한 버튼에만.</p></div>
+  <div><p class="ko">개인적이되 감상적이지 않게.</p><p class="en">Personal, not sentimental.</p><p class="why">주인공 이름과 선물 사진이 화면의 주인공. 브랜드는 뒤로 물러남.</p></div>
+</div>
+<div class="keywords"><span>절제된 따뜻함</span><span>여백</span><span>로지 코랄</span><span>따뜻한 흰색</span><span>작은 점 하나</span><span>부담 없는 말투</span></div>
+</section>
+
+<section><p class="sec-no">2</p><h2>무드보드</h2>
+<p class="sec-lead">색, 글자, 재료의 분위기를 한 판에 모았습니다. 사진 자리는 실제 사진을 구해 채워야 합니다. 지어낸 그림으로 채우지 않았습니다.</p>
+<div class="mood">
+  <div class="m-coral"><p class="t">wishmoa.</p><p class="s">Little wishes, bigger smiles.</p></div>
+  <div class="m-photo"><b>사진 필요</b>무명천이나 종이로 싼 선물 상자, 자연광, 위에서 찍은 사진</div>
+  <div class="m-type"><p class="big">마음을 모아,<br>원하는 선물로.</p><p class="sm">친구들과 함께 만드는 나만의 생일 선물.</p></div>
+  <div class="m-peach"></div>
+  <div class="m-photo"><b>사진 필요</b>도자기 컵, 린넨처럼 결이 보이는 생활 물건</div>
+</div>
+<p class="mood-note">참고 분위기: 생활용품 편집숍의 상품 사진처럼 배경을 비우고 물건 하나만 보여 주는 구도. 특정 브랜드를 따라 하지 않음.</p>
+</section>
+
+<section><p class="sec-no">3</p><h2>v0.2 뮤트 코랄과 v0.3 로지 코랄</h2>
+<p class="sec-lead">모양과 글자는 같고 색만 다릅니다.</p>
+<div class="compare">
+  <div><h3>v0.2 뮤트 코랄<small>#C96B55</small></h3><div class="cmp" style="background:#FAF9F6">
+<div class="cmp-logo"><svg viewBox="0 0 236 64" width="128" height="35" aria-hidden="true"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#C96B55">.</tspan></text></svg></div>
+<p class="cmp-line" style="color:#34312E">마음을 모아, 원하는 선물로.</p>
+<div class="cmp-chips"><span style="border:1.5px solid #34312E;background:#F1E4DC;color:#34312E;border-radius:6px">3만 원</span><span style="border:1px solid #E5E1DC;background:#fff;border-radius:6px">5만 원</span></div>
+<div class="cmp-cta" style="background:#AE5843;color:#fff;border-radius:6px">3만 원 보태기</div></div>
+    <ul class="cmp-notes"><li>차분하고 어른스러움, 편집숍에 가까움</li><li>버튼은 짙은 코랄에 흰 글자</li><li>생일의 설렘은 덜 느껴질 수 있음</li></ul></div>
+  <div><h3>v0.3 로지 코랄<small>#F4978E</small></h3><div class="cmp" style="background:#FFF7F5">
+<div class="cmp-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="128" height="35" role="img" aria-label="A 기본 로고"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></div>
+<p class="cmp-line" style="color:#34312E">마음을 모아, 원하는 선물로.</p>
+<div class="cmp-chips"><span style="border:1.5px solid #34312E;background:#FDECE9;color:#34312E;border-radius:6px">3만 원</span><span style="border:1px solid #EADFDB;background:#fff;border-radius:6px">5만 원</span></div>
+<div class="cmp-cta" style="background:#F4978E;color:#34312E;border-radius:6px">3만 원 보태기</div></div>
+    <ul class="cmp-notes"><li>밝고 다정함, 생일 분위기가 바로 전해짐</li><li>버튼은 로지 코랄에 차콜 글자 (대비 5.95)</li><li>둥글기와 장식을 덜어 v0.1보다 덜 귀여움</li></ul></div>
+</div>
+</section>
+
+<section><p class="sec-no">4</p><h2>로고 후보 A, B, C</h2>
+<p class="sec-lead">세 안 모두 같은 색, 같은 바탕, 같은 글자로 비교합니다. 하나로 정하지 않았습니다.</p>
+<div class="logos">
+<div class="lg-col">
+  <h3>A. 글자만</h3>
+  <p class="lg-idea">심볼 없이 소문자 글자와 코랄 마침표 하나로 인상을 만듦</p>
+  <div class="lg-cell"><span class="cell-name">기본</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" role="img" aria-label="A 기본 로고"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></div>
+  <div class="lg-cell"><span class="cell-name">단색</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" role="img" aria-label="A 단색 로고"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#34312E">.</tspan></text></svg></div>
+  <div class="lg-cell lg-icon"><span class="cell-name">앱 아이콘</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="A 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><text x="14" y="43" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="32" font-weight="600" letter-spacing="-1.1" fill="#FFF7F5">w.</text></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="A 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><text x="14" y="43" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="32" font-weight="600" letter-spacing="-1.1" fill="#FFF7F5">w.</text></svg></div>
+  <div class="lg-cell"><span class="cell-name">작은 크기</span><div class="sizes"><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="88" height="24" role="img" aria-label="A 작은 크기"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></span><small>24px</small></span><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="118" height="32" role="img" aria-label="A 작은 크기"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></span><small>32px</small></span><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="177" height="48" role="img" aria-label="A 작은 크기"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></span><small>48px</small></span></div></div>
+</div>
+<div class="lg-col">
+  <h3>B. 다듬은 선물 상자</h3>
+  <p class="lg-idea">리본과 물결을 걷어 내고 상자, 채워진 아랫단, 점 하나만 남김</p>
+  <div class="lg-cell"><span class="cell-name">기본</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="B 기본 로고"><g transform="translate(0 8)"><rect x="8" y="18" width="32" height="24" fill="#F8C4BC"/><rect x="8" y="30" width="32" height="12" fill="#F4978E"/><rect x="6" y="13" width="36" height="5" fill="#F4978E"/><rect x="23" y="13" width="2" height="29" fill="#FFF7F5"/><circle cx="24" cy="7" r="2.6" fill="#34312E"/></g><text x="62" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#34312E">.</tspan></text></svg></div>
+  <div class="lg-cell"><span class="cell-name">단색</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="B 단색 로고"><g transform="translate(0 8)"><rect x="9" y="19" width="30" height="22" fill="none" stroke="#34312E" stroke-width="2"/><rect x="8" y="30" width="32" height="12" fill="#34312E"/><rect x="6" y="13" width="36" height="5" fill="#34312E"/><rect x="23" y="13" width="2" height="29" fill="#FFF7F5"/><circle cx="24" cy="7" r="2.6" fill="#34312E"/></g><text x="62" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#34312E">.</tspan></text></svg></div>
+  <div class="lg-cell lg-icon"><span class="cell-name">앱 아이콘</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="B 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><g transform="translate(8 9)"><rect x="9" y="19" width="30" height="22" fill="none" stroke="#FFF7F5" stroke-width="2"/><rect x="8" y="30" width="32" height="12" fill="#FFF7F5"/><rect x="6" y="13" width="36" height="5" fill="#FFF7F5"/><rect x="23" y="13" width="2" height="29" fill="#F4978E"/><circle cx="24" cy="7" r="2.6" fill="#FFF7F5"/></g></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="B 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><g transform="translate(8 9)"><rect x="9" y="19" width="30" height="22" fill="none" stroke="#FFF7F5" stroke-width="2"/><rect x="8" y="30" width="32" height="12" fill="#FFF7F5"/><rect x="6" y="13" width="36" height="5" fill="#FFF7F5"/><rect x="23" y="13" width="2" height="29" fill="#F4978E"/><circle cx="24" cy="7" r="2.6" fill="#FFF7F5"/></g></svg></div>
+  <div class="lg-cell"><span class="cell-name">작은 크기</span><div class="sizes"><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" role="img" aria-label="B 심볼"><rect x="8" y="18" width="32" height="24" fill="#F8C4BC"/><rect x="8" y="30" width="32" height="12" fill="#F4978E"/><rect x="6" y="13" width="36" height="5" fill="#F4978E"/><rect x="23" y="13" width="2" height="29" fill="#FFF7F5"/><circle cx="24" cy="7" r="2.6" fill="#34312E"/></svg></span><small>24px</small></span><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32" role="img" aria-label="B 심볼"><rect x="8" y="18" width="32" height="24" fill="#F8C4BC"/><rect x="8" y="30" width="32" height="12" fill="#F4978E"/><rect x="6" y="13" width="36" height="5" fill="#F4978E"/><rect x="23" y="13" width="2" height="29" fill="#FFF7F5"/><circle cx="24" cy="7" r="2.6" fill="#34312E"/></svg></span><small>32px</small></span><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="B 심볼"><rect x="8" y="18" width="32" height="24" fill="#F8C4BC"/><rect x="8" y="30" width="32" height="12" fill="#F4978E"/><rect x="6" y="13" width="36" height="5" fill="#F4978E"/><rect x="23" y="13" width="2" height="29" fill="#FFF7F5"/><circle cx="24" cy="7" r="2.6" fill="#34312E"/></svg></span><small>48px</small></span></div></div>
+</div>
+<div class="lg-col">
+  <h3>C. 모이는 점</h3>
+  <p class="lg-idea">작은 점 셋이 큰 점 하나로 모임. 글자의 마침표와 같은 언어</p>
+  <div class="lg-cell"><span class="cell-name">기본</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="C 기본 로고"><g transform="translate(0 6)"><circle cx="8" cy="27" r="3.4" fill="#34312E"/><circle cx="12" cy="14" r="3.4" fill="#34312E"/><circle cx="24" cy="8" r="3.4" fill="#34312E"/><circle cx="29" cy="29" r="12.5" fill="#F4978E"/></g><text x="62" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#34312E">.</tspan></text></svg></div>
+  <div class="lg-cell"><span class="cell-name">단색</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="C 단색 로고"><g transform="translate(0 6)"><circle cx="8" cy="27" r="3.4" fill="#34312E"/><circle cx="12" cy="14" r="3.4" fill="#34312E"/><circle cx="24" cy="8" r="3.4" fill="#34312E"/><circle cx="29" cy="29" r="12.5" fill="#34312E"/></g><text x="62" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#34312E">.</tspan></text></svg></div>
+  <div class="lg-cell lg-icon"><span class="cell-name">앱 아이콘</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="C 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><g transform="translate(9 9)"><circle cx="8" cy="27" r="3.4" fill="#FFF7F5"/><circle cx="12" cy="14" r="3.4" fill="#FFF7F5"/><circle cx="24" cy="8" r="3.4" fill="#FFF7F5"/><circle cx="29" cy="29" r="12.5" fill="#FFF7F5"/></g></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="C 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F4978E"/><g transform="translate(9 9)"><circle cx="8" cy="27" r="3.4" fill="#FFF7F5"/><circle cx="12" cy="14" r="3.4" fill="#FFF7F5"/><circle cx="24" cy="8" r="3.4" fill="#FFF7F5"/><circle cx="29" cy="29" r="12.5" fill="#FFF7F5"/></g></svg></div>
+  <div class="lg-cell"><span class="cell-name">작은 크기</span><div class="sizes"><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" role="img" aria-label="C 심볼"><circle cx="8" cy="27" r="3.4" fill="#34312E"/><circle cx="12" cy="14" r="3.4" fill="#34312E"/><circle cx="24" cy="8" r="3.4" fill="#34312E"/><circle cx="29" cy="29" r="12.5" fill="#F4978E"/></svg></span><small>24px</small></span><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32" role="img" aria-label="C 심볼"><circle cx="8" cy="27" r="3.4" fill="#34312E"/><circle cx="12" cy="14" r="3.4" fill="#34312E"/><circle cx="24" cy="8" r="3.4" fill="#34312E"/><circle cx="29" cy="29" r="12.5" fill="#F4978E"/></svg></span><small>32px</small></span><span class="sz"><span class="sz-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="C 심볼"><circle cx="8" cy="27" r="3.4" fill="#34312E"/><circle cx="12" cy="14" r="3.4" fill="#34312E"/><circle cx="24" cy="8" r="3.4" fill="#34312E"/><circle cx="29" cy="29" r="12.5" fill="#F4978E"/></svg></span><small>48px</small></span></div></div>
+</div></div>
+<div class="lg-verdict">
+  <div><h3>A가 맞는 경우</h3><ul><li>가장 절제되고 편집숍다운 인상</li><li>글자만으로는 기억에 남는 모양이 약함</li><li>앱 아이콘은 w. 두 글자에 기대야 함</li></ul></div>
+  <div><h3>B가 맞는 경우</h3><ul><li>무엇을 하는 서비스인지 가장 빨리 읽힘</li><li>24px에서도 상자 모양이 유지됨</li><li>여전히 선물 상자라는 흔한 소재라 차별성은 중간</li></ul></div>
+  <div><h3>C가 맞는 경우</h3><ul><li>여럿이 모인다는 핵심을 가장 직접적으로 말함</li><li>글자의 마침표와 한 언어라 체계 만들기 쉬움</li><li>24px에서 작은 점이 흐려짐, 다른 서비스 점 로고와 겹칠 수 있음</li></ul></div>
+</div>
+</section>
+
+<section><p class="sec-no">5</p><h2>색 체계와 접근성</h2>
+<p class="sec-lead">화면의 대부분은 따뜻한 흰색과 흰색. 로지 코랄은 주 버튼과 로고에만 씁니다. 오류, 완료, 비활성 색은 그대로 둡니다.</p>
+<ul class="palette"><li><span class="chip" style="background:#FFF7F5"></span><b>따뜻한 흰색</b><code>#FFF7F5</code><span class="role">화면 바탕</span></li><li><span class="chip" style="background:#FFFFFF"></span><b>흰색</b><code>#FFFFFF</code><span class="role">카드, 입력칸</span></li><li><span class="chip" style="background:#EADFDB"></span><b>로즈 그레이</b><code>#EADFDB</code><span class="role">선, 칩 테두리</span></li><li><span class="chip" style="background:#FDECE9"></span><b>연로지</b><code>#FDECE9</code><span class="role">고른 칩 바탕, 사진 없는 자리</span></li><li><span class="chip" style="background:#F8C4BC"></span><b>피치 로즈</b><code>#F8C4BC</code><span class="role">로고 보조, 그래픽 보조</span></li><li><span class="chip" style="background:#F4978E"></span><b>로지 코랄</b><code>#F4978E</code><span class="role">로고, 주 버튼 바탕</span></li><li><span class="chip" style="background:#9E4A43"></span><b>깊은 로즈</b><code>#9E4A43</code><span class="role">D-day 같은 작은 강조 글자</span></li><li><span class="chip" style="background:#E8857B"></span><b>누른 버튼</b><code>#E8857B</code><span class="role">주 버튼 누른 순간</span></li><li><span class="chip" style="background:#34312E"></span><b>차콜</b><code>#34312E</code><span class="role">제목, 본문</span></li><li><span class="chip" style="background:#6B655F"></span><b>보조 글자</b><code>#6B655F</code><span class="role">설명</span></li><li><span class="chip" style="background:#7A746E"></span><b>예시 글자</b><code>#7A746E</code><span class="role">입력칸 안 예시</span></li><li><span class="chip" style="background:#9C2C6B"></span><b>오류</b><code>#9C2C6B</code><span class="role">오류 안내</span></li><li><span class="chip" style="background:#2F7D5B"></span><b>완료</b><code>#2F7D5B</code><span class="role">완료 표시</span></li></ul>
+<div class="ratio" aria-label="화면 색 비율 예시">
+  <span style="flex:62;background:var(--paper);border:1px solid var(--line)"></span><span style="flex:20;background:#fff;border:1px solid var(--line)"></span><span style="flex:8;background:var(--line)"></span><span style="flex:5;background:var(--soft)"></span><span style="flex:5;background:var(--coral-ink)"></span>
+</div>
+<p class="ratio-cap">한 화면의 색 비율 예시. 따뜻한 흰색 62, 흰색 20, 로즈 그레이 8, 연로지 5, 로지 코랄 5.</p>
+<h3>명도 대비 검증</h3>
+<p style="color:var(--ink-2);font-size:15px;margin-bottom:16px">글자는 4.5 이상, 그래픽은 3 이상(웹 접근성 국제 기준 WCAG 2.1 AA). 이 표의 숫자는 페이지를 만들 때 계산식으로 직접 계산한 값입니다.</p>
+<table><thead><tr><th>쓰는 곳</th><th>보기</th><th>글자 색 / 바탕색</th><th>대비</th><th>기준</th><th>결과</th></tr></thead><tbody><tr><td>본문 글자</td><td><span class="mini" style="background:#FFF7F5;color:#34312E">가나 Aa</span></td><td><code>#34312E</code> / <code>#FFF7F5</code></td><td class="num">12.23</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>본문 글자</td><td><span class="mini" style="background:#FFFFFF;color:#34312E">가나 Aa</span></td><td><code>#34312E</code> / <code>#FFFFFF</code></td><td class="num">12.92</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>보조 글자</td><td><span class="mini" style="background:#FFF7F5;color:#6B655F">가나 Aa</span></td><td><code>#6B655F</code> / <code>#FFF7F5</code></td><td class="num">5.44</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>보조 글자</td><td><span class="mini" style="background:#FDECE9;color:#6B655F">가나 Aa</span></td><td><code>#6B655F</code> / <code>#FDECE9</code></td><td class="num">5.03</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>예시 글자</td><td><span class="mini" style="background:#FFFFFF;color:#7A746E">가나 Aa</span></td><td><code>#7A746E</code> / <code>#FFFFFF</code></td><td class="num">4.61</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>주 버튼 차콜 글자</td><td><span class="mini" style="background:#F4978E;color:#34312E">가나 Aa</span></td><td><code>#34312E</code> / <code>#F4978E</code></td><td class="num">5.95</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>누른 버튼 차콜 글자</td><td><span class="mini" style="background:#E8857B;color:#34312E">가나 Aa</span></td><td><code>#34312E</code> / <code>#E8857B</code></td><td class="num">4.97</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>작은 강조 글자</td><td><span class="mini" style="background:#FFF7F5;color:#9E4A43">가나 Aa</span></td><td><code>#9E4A43</code> / <code>#FFF7F5</code></td><td class="num">5.66</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>고른 칩 글자</td><td><span class="mini" style="background:#FDECE9;color:#34312E">가나 Aa</span></td><td><code>#34312E</code> / <code>#FDECE9</code></td><td class="num">11.29</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>오류 글자</td><td><span class="mini" style="background:#FFFFFF;color:#9C2C6B">가나 Aa</span></td><td><code>#9C2C6B</code> / <code>#FFFFFF</code></td><td class="num">7.03</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>완료 글자</td><td><span class="mini" style="background:#FFFFFF;color:#2F7D5B">가나 Aa</span></td><td><code>#2F7D5B</code> / <code>#FFFFFF</code></td><td class="num">4.99</td><td class="num">4.5</td><td class="pass">통과</td></tr><tr><td>로고 로지 코랄 그래픽 (로고는 기준 예외)</td><td><span class="mini" style="background:#FFF7F5;color:#F4978E">가나 Aa</span></td><td><code>#F4978E</code> / <code>#FFF7F5</code></td><td class="num">2.06</td><td class="num">3</td><td class="fail">미달</td></tr><tr><td>로지 코랄 위 흰 글자 (쓰지 않음)</td><td><span class="mini" style="background:#F4978E;color:#FFFFFF">가나 Aa</span></td><td><code>#FFFFFF</code> / <code>#F4978E</code></td><td class="num">2.17</td><td class="num">4.5</td><td class="fail">미달</td></tr><tr><td>로지 코랄 글자 (쓰지 않음)</td><td><span class="mini" style="background:#FFFFFF;color:#F4978E">가나 Aa</span></td><td><code>#F4978E</code> / <code>#FFFFFF</code></td><td class="num">2.17</td><td class="num">4.5</td><td class="fail">미달</td></tr></tbody></table>
+<p style="color:var(--ink-2);font-size:15px;margin-top:16px">미달 줄은 일부러 넣은 금지 조합입니다. 로지 코랄은 밝아서 흰 글자를 올리거나 글자색으로 쓰면 읽기 어렵습니다. 그래서 버튼 글자는 차콜, 작은 강조 글자는 깊은 로즈를 씁니다. 로고의 로지 코랄 점은 대비 2.06이라 작게 쓰면 흐려 보일 수 있습니다.</p>
+</section>
+
+<section><p class="sec-no">6</p><h2>타이포그래피</h2>
+<p class="sec-lead">Plus Jakarta Sans와 Pretendard 조합은 유지합니다. 굵기는 세 단계(700, 500, 400)만 쓰고, 위계는 크기와 여백, 행간으로 만듭니다.</p>
+<div class="type-grid">
+  <div>
+    <h3>영문 글자 로고 굵기 비교</h3>
+    <div class="wm-row"><span class="label">v0.1 Bold 700, 자간 -1.5px</span><span style="font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-weight:700;font-size:48px;letter-spacing:-0.03em;line-height:1.2">wishmoa<span style="color:var(--coral)">.</span></span></div>
+    <div class="wm-row"><span class="label">v0.2 SemiBold 600, 자간 -3.5%</span><span style="font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-weight:600;font-size:48px;letter-spacing:-0.035em;line-height:1.2">wishmoa<span style="color:var(--coral)">.</span></span></div>
+    <div class="wm-row"><span class="label">영문 태그라인 Medium 500</span><span style="font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-weight:500;font-size:22px;letter-spacing:-0.01em">Little wishes, bigger smiles.</span></div>
+    <p style="font-size:15px;color:var(--ink-2);margin-top:16px">700에서 600으로 낮추면 둥근 글자의 볼륨이 줄어 덜 귀여워 보입니다. 서체를 더 늘리지 않았습니다.</p>
+  </div>
+  <div class="scale">
+    <h3>국문 위계</h3>
+    <div><span class="spec">화면 제목<br>22 / 700 / 138%</span><span style="font-size:22px;font-weight:700;letter-spacing:-0.02em;line-height:1.38">지민 님의 생일 선물</span></div>
+    <div><span class="spec">질문<br>17 / 700</span><span style="font-size:17px;font-weight:700;letter-spacing:-0.02em">얼마나 보탤까요?</span></div>
+    <div><span class="spec">본문<br>16 / 400 / 150%</span><span>무선 이어폰</span></div>
+    <div><span class="spec">보조<br>14 / 400</span><span style="font-size:14px;color:var(--ink-2)">부담 없는 금액만큼 마음을 전해 주세요.</span></div>
+    <div><span class="spec">태그라인<br>28 / 700</span><span style="font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1.38">마음을 모아, 원하는 선물로.</span></div>
+  </div>
+</div>
+</section>
+
+<section><p class="sec-no">7</p><h2>그래픽 모티프</h2>
+<p class="sec-lead">모티프는 하나만 씁니다. 글자 로고 끝의 작은 점. 여러 사람의 마음이 하나로 모인 자리라는 뜻으로, 꾸밈이 아니라 마무리 표시로만 씁니다.</p>
+<div class="motif">
+  <figure><div class="share"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="96" height="26" role="img" aria-label="A 기본 로고"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg></div><div><p class="who">지민 님의 생일 선물에<br>마음을 보태 주세요.</p><p class="by">12월 14일 밤 12시까지</p></div></div><figcaption>카카오톡 공유 미리보기 (2:1). 이름과 마감 시각만, 금액은 넣지 않음</figcaption></figure>
+  <figure><div class="closing"><span style="font-family:'Plus Jakarta Sans', Pretendard, sans-serif;font-weight:600;font-size:15px">wishmoa.</span><p class="msg">7명의 마음이<br>하나의 선물이<br>되었어요.</p></div><figcaption>마무리 카드 (1:1). 로지 코랄을 면으로 쓰는 유일한 자리</figcaption></figure>
+  <figure><div class="empty"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="56" height="56" role="img" aria-label="B 심볼"><rect x="8" y="18" width="32" height="24" fill="#F8C4BC"/><rect x="8" y="30" width="32" height="12" fill="#F4978E"/><rect x="6" y="13" width="36" height="5" fill="#F4978E"/><rect x="23" y="13" width="2" height="29" fill="#FFF7F5"/><circle cx="24" cy="7" r="2.6" fill="#34312E"/></svg></div><figcaption>선물 사진이 없을 때 기본 그림. B안을 고르면 심볼, A안이면 점 하나</figcaption></figure>
+</div>
+</section>
+
+<section><p class="sec-no">8</p><h2>친구 초대 화면 적용</h2>
+<p class="sec-lead">v0.2와 같은 화면에 색만 바꿨습니다. 왼쪽은 금액을 고르기 전, 오른쪽은 고른 뒤입니다.</p>
+<div class="phones">
+  <div class="ph-wrap">
+<div class="phone">
+  <div class="ph-top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="74" height="20" role="img" aria-label="A 기본 로고"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg><span class="dday">D-3</span></div>
+  <div class="ph-photo"><span>주인공이 올린 선물 사진<br>1:1 실제 제품 사진 자리</span></div>
+  <h4 class="ph-title">지민 님의 생일 선물</h4>
+  <p class="ph-gift">무선 이어폰</p>
+  <p class="ph-meta">12월 14일 밤 12시까지</p>
+  <hr>
+  <p class="ph-q">얼마나 보탤까요?</p>
+  <p class="ph-sub">부담 없는 금액만큼 마음을 전해 주세요.</p>
+  <div class="amts"><button class="amt" aria-pressed="false">1만 원</button><button class="amt" aria-pressed="false">3만 원</button><button class="amt" aria-pressed="false">5만 원</button><button class="amt" aria-pressed="false">직접 입력</button></div>
+  <button class="cta" disabled>보태기</button><p class="hint">금액을 고르면 버튼이 켜져요</p>
+  <p class="skip">참여하지 않아도 괜찮아요.</p>
+</div><p class="cap">고르기 전. 버튼은 꺼진 회색</p></div>
+  <div class="ph-wrap">
+<div class="phone">
+  <div class="ph-top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="74" height="20" role="img" aria-label="A 기본 로고"><text x="2" y="46" font-family="'Plus Jakarta Sans', Pretendard, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.68" fill="#34312E">wishmoa<tspan fill="#F4978E">.</tspan></text></svg><span class="dday">D-3</span></div>
+  <div class="ph-photo"><span>주인공이 올린 선물 사진<br>1:1 실제 제품 사진 자리</span></div>
+  <h4 class="ph-title">지민 님의 생일 선물</h4>
+  <p class="ph-gift">무선 이어폰</p>
+  <p class="ph-meta">12월 14일 밤 12시까지</p>
+  <hr>
+  <p class="ph-q">얼마나 보탤까요?</p>
+  <p class="ph-sub">부담 없는 금액만큼 마음을 전해 주세요.</p>
+  <div class="amts"><button class="amt" aria-pressed="false">1만 원</button><button class="amt on" aria-pressed="true">3만 원</button><button class="amt" aria-pressed="false">5만 원</button><button class="amt" aria-pressed="false">직접 입력</button></div>
+  <button class="cta">3만 원 보태기</button>
+  <p class="skip">참여하지 않아도 괜찮아요.</p>
+</div><p class="cap">3만 원을 고른 뒤. 칩은 차콜 테두리, 버튼만 로지 코랄</p></div>
+</div>
+<ul class="ui-notes">
+  <li>목표 금액, 선물 가격, 남은 금액은 보여 주지 않음 (팀 결정 유지)</li>
+  <li>모인 정도 막대와 참여 인원 줄은 넣지 않음. 실제 프로토타입에서 참여 인원은 모인 정도 띠 안에 있어 FR-27 결정 뒤로 미룸. 그 자리에는 실제 초대 화면에 있는 마감 시각을 둠</li>
+  <li>로고는 위쪽 왼편에 작게. 화면의 주인공은 주인공 이름과 선물 사진</li>
+  <li>고른 칩은 색이 아니라 굵은 테두리와 바탕으로 구분해 색을 못 보는 사람도 알아볼 수 있음</li>
+  <li>버튼 글자는 고른 금액을 그대로 보여 줌(3만 원 보태기). 누르면 무엇이 일어나는지 분명하게</li>
+  <li>참여하지 않아도 괜찮다는 문장은 그대로 둠</li>
+</ul>
+</section>
+
+<section><p class="sec-no">9</p><h2>쓰는 원칙</h2>
+<p class="sec-lead">이 다섯 가지만 지키면 화면이 귀여운 쪽으로 돌아가지 않습니다.</p>
+<div class="rules">
+  <div><h3>로지 코랄은 한 화면에 한 번</h3><p>주 버튼 하나. 로지 코랄을 글자색으로 쓰지 않음. 작은 강조 글자는 깊은 로즈로 한 곳까지.</p></div>
+  <div><h3>분홍은 바탕이 아니라 포인트</h3><p>바탕은 따뜻한 흰색과 흰색. 연로지는 고른 칩과 사진 자리에만.</p></div>
+  <div><h3>둥글기는 세 단계</h3><p>작은 요소 2px, 버튼과 칩 6px, 큰 면 12px. 알약 모양 버튼은 쓰지 않음.</p></div>
+  <div><h3>그림자와 그라데이션은 없음</h3><p>면의 구분은 1px 웜 그레이 선과 여백으로.</p></div>
+  <div><h3>축하 그래픽은 쓰지 않음</h3><p>하트, 풍선, 별, 꽃가루 대신 사진과 문장. 기쁨은 마무리 카드 한 장에서만 크게.</p></div>
+  <div><h3>로고는 물러서게</h3><p>서비스 화면 안에서 로고 높이 20px 안팎. 주인공 이름보다 크지 않게.</p></div>
+</div>
+</section>
+
+<section><p class="sec-no">10</p><h2>v0.2와 다른 점</h2>
+<table><thead><tr><th>항목</th><th>v0.2</th><th>v0.3</th></tr></thead><tbody>
+<tr><td>대표 색</td><td>뮤트 코랄 #C96B55</td><td>로지 코랄 #F4978E</td></tr>
+<tr><td>주 버튼</td><td>#AE5843에 흰 글자 (4.91)</td><td>#F4978E에 차콜 글자 (5.95)</td></tr>
+<tr><td>바탕</td><td>오프화이트 #FAF9F6</td><td>따뜻한 흰색 #FFF7F5</td></tr>
+<tr><td>작은 강조 글자</td><td>코랄 버튼색 #AE5843</td><td>깊은 로즈 #9E4A43</td></tr>
+<tr><td>로고, 글꼴, 둥글기, 화면 구성</td><td colspan="2">같음 (A, B, C 세 안, Plus Jakarta Sans 600, Pretendard, 2/6/12px)</td></tr>
+</tbody></table>
+<div class="answer">
+  <h3>어떻게 보이는가</h3>
+  <p>로지 코랄은 v0.2보다 밝고 다정해서 생일 서비스라는 게 바로 느껴집니다. 리본과 큰 둥글기를 뺐기 때문에 v0.1보다는 덜 귀엽습니다.</p>
+  <p>대신 색이 밝은 만큼 버튼이 가볍게 보이고, 로고의 로지 코랄 점은 흰 바탕에서 흐린 편입니다. 이 두 가지는 실제 휴대폰에서 꼭 확인해야 합니다.</p>
+</div>
+</div>
+</section>
+</div>
+<footer><div class="wrap">wishmoa.는 가칭. 팀 스타일 가이드(노랑안), v0.1, v0.2 파일은 바꾸지 않음. 태그라인은 기획 담당자 제공 문구 그대로.</div></footer>
+</body></html>

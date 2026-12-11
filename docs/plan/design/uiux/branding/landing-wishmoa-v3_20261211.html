@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wishmoa. 마음을 모아, 원하는 선물로.</title>
+  <meta name="description" content="갖고 싶은 선물 하나를 올리고 단톡방에 링크를 보내면, 친구들이 형편대로 마음을 보태 선물 하나를 함께 채워요.">
+  <!-- wishmoa 랜딩 v3 (2026-12-11). v2 정제본: Warm Minimalism 기준으로 장식과 반복 움직임을 덜어냄. 브랜드는 moodboard-final_20261211.html 기준. 사진 없음 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'system-ui', 'sans-serif'],
+            en: ['"Plus Jakarta Sans"', 'Pretendard', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FFF7F5', line: '#EADFDB', soft: '#FDECE9', peach: '#F8C4BC',
+            rosy: '#F4978E', press: '#E8857B', accent: '#9E4A43',
+            ink: '#34312E', ink2: '#6B655F', ink3: '#7A746E',
+          },
+          borderRadius: { s: '2px', m: '6px', l: '12px', xl2: '20px' },
+        },
+      },
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { word-break: keep-all; letter-spacing: -0.01em; }
+    .break-keep { word-break: keep-all; }
+
+    /* 첫 화면 배경: 은은한 로지 코랄 빛 하나 */
+    .mesh {
+      background:
+        radial-gradient(52% 48% at 86% 18%, rgba(248,196,188,.30) 0%, rgba(248,196,188,0) 72%),
+        #FFF7F5;
+    }
+
+    /* 메뉴: 거의 불투명한 따뜻한 흰색, 얇은 테두리, 최소 그림자 */
+    .navbar {
+      background: rgba(255,252,251,.96);
+      border: 1px solid #EADFDB;
+      box-shadow: 0 2px 10px -6px rgba(52,49,46,.12);
+    }
+
+    /* 버튼: 배경색 변화 중심 */
+    .cta { transition: background-color .2s ease; }
+    .cta iconify-icon { transition: transform .2s ease; }
+    .cta:hover iconify-icon { transform: translateX(2px); }
+    .cta:focus-visible, a:focus-visible { outline: 2px solid #34312E; outline-offset: 3px; }
+
+    /* 섹션 단위 등장: 10px, 450ms. 스크립트가 돌 때만 숨김 */
+    .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* 카드 안 아이콘은 왼쪽 정렬 */
+    article > iconify-icon, article > div > iconify-icon { align-self: flex-start; display: block; }
+
+    .chip-on { border: 1.5px solid #34312E; background: #FDECE9; }
+    .strike { text-decoration: line-through; text-decoration-color: #F4978E; text-decoration-thickness: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .cta, .cta iconify-icon { transition: none; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="bg-paper text-ink font-sans antialiased">
+
+<!-- 1. 메뉴 -->
+<header class="fixed top-4 inset-x-0 z-40 px-4">
+  <nav class="navbar max-w-5xl mx-auto rounded-l h-14 pl-5 pr-2 flex items-center justify-between" aria-label="주 메뉴">
+    <a href="#top" class="inline-flex items-center h-11" aria-label="wishmoa. 맨 위로"><img src="wishmoa-logoA_20261211.svg" alt="wishmoa." width="96" height="20" class="h-5 w-auto"></a>
+    <ul class="hidden md:flex items-center gap-8 text-[15px] text-ink2">
+      <li><a class="hover:text-ink" href="#how">쓰는 법</a></li>
+      <li><a class="hover:text-ink" href="#promise">안심하고 쓰는 이유</a></li>
+      <li><a class="hover:text-ink" href="#compare">달라지는 생일</a></li>
+    </ul>
+    <a href="#start" class="cta inline-flex items-center gap-1.5 h-11 px-4 rounded-m bg-ink hover:bg-[#4A4642] text-white text-[15px] font-semibold">
+      시작하기<iconify-icon icon="solar:arrow-right-linear" width="16" aria-hidden="true"></iconify-icon>
+    </a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- 2. 첫 화면: 왼쪽 글, 오른쪽 초대 화면 -->
+<section class="mesh relative min-h-[100dvh] flex items-center pt-28 pb-20 overflow-hidden">
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-14 lg:gap-10 items-center">
+    <div>
+      <p class="inline-flex items-center gap-2 text-[14px] text-accent font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-rosy"></span>친구들과 함께 만드는 나만의 생일 선물
+      </p>
+      <h1 class="mt-6 text-[44px] md:text-6xl lg:text-[76px] font-bold tracking-tight leading-[1.12] break-keep">
+        마음을 모아,<br>원하는 선물로<span class="font-en text-rosy">.</span>
+      </h1>
+      <p class="mt-7 text-base md:text-lg text-ink2 leading-relaxed max-w-[34rem] break-keep">
+        갖고 싶은 선물 하나를 올리고 단톡방에 링크를 보내세요. 친구들은 형편대로 보태고, 그 마음이 모여 선물 하나가 됩니다.
+      </p>
+      <div class="mt-10 flex flex-col sm:flex-row sm:items-center gap-4">
+        <a href="#start" class="cta inline-flex items-center justify-center gap-2 h-14 px-8 rounded-m bg-rosy hover:bg-press text-ink text-lg font-bold">
+          카카오로 시작하기<iconify-icon icon="solar:arrow-right-linear" width="20" aria-hidden="true"></iconify-icon>
+        </a>
+        <a href="#how" class="inline-flex items-center justify-center h-14 px-2 text-[16px] font-semibold underline underline-offset-[6px] decoration-line hover:decoration-ink">어떻게 쓰는지 보기</a>
+      </div>
+      <p class="mt-5 text-[14px] text-ink2">친구가 보낸 링크로 오셨다면 로그인 없이 바로 볼 수 있어요.</p>
+    </div>
+
+    <!-- 초대 화면 -->
+    <div class="relative flex justify-center lg:justify-end" aria-label="친구가 받는 초대 화면 예시">
+      <div class="relative w-full max-w-[340px]">
+        <div class="bg-white rounded-[32px] border border-line p-5 shadow-[0_20px_40px_-28px_rgba(158,74,67,.30)]">
+          <div class="flex items-center justify-between h-6">
+            <img src="wishmoa-logoA_20261211.svg" alt="" width="72" height="15" class="h-[15px] w-auto">
+            <span class="text-[13px] font-medium text-accent">D-3</span>
+          </div>
+          <div class="mt-4 aspect-[4/3] rounded-l bg-soft grid place-items-center">
+            <div class="text-center">
+              <iconify-icon icon="solar:gift-linear" width="40" class="text-rosy" aria-hidden="true"></iconify-icon>
+              <p class="mt-1 text-[13px] text-ink3">주인공이 올린 선물 사진</p>
+            </div>
+          </div>
+          <p class="mt-4 text-[20px] font-bold tracking-tight">민지 님의 생일 선물</p>
+          <p class="text-[15px]">무선 이어폰</p>
+          <p class="text-[13px] text-ink2 mt-0.5">12월 20일 밤 12시까지</p>
+          <hr class="my-4 border-line">
+          <p class="text-[16px] font-bold tracking-tight">얼마나 보탤까요?</p>
+          <p class="text-[13px] text-ink2 mt-0.5">부담 없는 금액만큼 마음을 전해 주세요.</p>
+          <div class="grid grid-cols-4 gap-1.5 my-3.5 text-[14px] font-medium">
+            <span class="h-11 grid place-items-center rounded-m border border-line">1만 원</span>
+            <span class="h-11 grid place-items-center rounded-m chip-on">3만 원</span>
+            <span class="h-11 grid place-items-center rounded-m border border-line">5만 원</span>
+            <span class="h-11 grid place-items-center rounded-m border border-line whitespace-nowrap tracking-tighter">직접 입력</span>
+          </div>
+          <div class="h-12 rounded-m bg-rosy grid place-items-center font-bold">3만 원 보태기</div>
+          <p class="text-[13px] text-ink2 text-center mt-2.5">참여하지 않아도 괜찮아요.</p>
+        </div>
+
+        <!-- 알림 예시 카드: 초대 화면 왼쪽 바깥에 정적으로 -->
+        <div class="hidden xl:flex absolute right-[calc(100%+20px)] top-[38%] w-[232px] bg-white border border-line rounded-l px-4 py-3.5 items-start gap-3" aria-label="주인공이 받는 알림 예시">
+          <span class="w-8 h-8 rounded-full bg-soft grid place-items-center shrink-0"><iconify-icon icon="solar:bell-linear" width="17" class="text-accent" aria-hidden="true"></iconify-icon></span>
+          <div><p class="text-[12px] text-ink3">주인공이 받는 알림 예시</p><p class="mt-0.5 text-[14px] font-semibold leading-snug">하윤서 님이 마음을 보탰어요</p><p class="mt-0.5 text-[12px] text-ink2">금액은 보이지 않아요</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 약속 네 가지 -->
+<section class="border-y border-line bg-white" aria-label="wishmoa의 약속">
+  <ul class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 text-[15px] md:text-[16px] font-semibold">
+    <li class="flex items-center gap-2.5 py-6 pr-3 border-r border-b lg:border-b-0 border-line"><iconify-icon icon="solar:wallet-money-linear" width="22" class="text-accent shrink-0" aria-hidden="true"></iconify-icon>돈은 주인공 통장으로</li>
+    <li class="flex items-center gap-2.5 py-6 pl-4 lg:pl-8 pr-3 border-b lg:border-b-0 lg:border-r border-line"><iconify-icon icon="solar:eye-closed-linear" width="22" class="text-accent shrink-0" aria-hidden="true"></iconify-icon>누가 얼마 냈는지 비공개</li>
+    <li class="flex items-center gap-2.5 py-6 lg:pl-8 pr-3 border-r border-line"><iconify-icon icon="solar:link-round-linear" width="22" class="text-accent shrink-0" aria-hidden="true"></iconify-icon>링크 하나로 끝, 앱 설치 없이</li>
+    <li class="flex items-center gap-2.5 py-6 pl-4 lg:pl-8"><iconify-icon icon="solar:hand-heart-linear" width="22" class="text-accent shrink-0" aria-hidden="true"></iconify-icon>못 보태도 괜찮아요</li>
+  </ul>
+</section>
+
+<!-- 4. 문제: 큰 문장 왼쪽, 엇갈린 목록 오른쪽 -->
+<section class="py-28 md:py-36">
+  <div class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-24">
+    <div class="lg:sticky lg:top-32 self-start">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight break-keep">고마운 선물인데,<br>왜 매번 아쉬울까요?</h2>
+      <p class="mt-6 text-base md:text-lg text-ink2 leading-relaxed max-w-[28rem] break-keep">친구끼리 비슷한 금액을 주고받는 생일. 마음은 충분한데 선물은 자꾸 엇갈려요.</p>
+    </div>
+    <ol class="space-y-5">
+      <li class="bg-white border border-line rounded-l p-7 md:p-8 lg:mr-16">
+        <h3 class="text-[21px] font-bold tracking-tight break-keep">정말 갖고 싶은 건 한 사람이 사 주기엔 너무 비싸요</h3>
+        <p class="mt-2 text-[15px] text-ink2 leading-relaxed break-keep">주고받는 금액은 정해져 있는데, 원하는 선물은 그보다 몇 배 커요.</p>
+      </li>
+      <li class="bg-white border border-line rounded-l p-7 md:p-8 lg:ml-16">
+        <h3 class="text-[21px] font-bold tracking-tight break-keep">고마운데, 이미 있는 거라 서랍에 넣어 뒀어요</h3>
+        <p class="mt-2 text-[15px] text-ink2 leading-relaxed break-keep">취향에 안 맞거나 겹치는 선물이 쌓여요. 고르는 친구도 매번 고민이에요.</p>
+      </li>
+      <li class="bg-white border border-line rounded-l p-7 md:p-8 lg:mr-8">
+        <h3 class="text-[21px] font-bold tracking-tight break-keep">이거 사 줘, 먼저 말하기는 좀 민망해요</h3>
+        <p class="mt-2 text-[15px] text-ink2 leading-relaxed break-keep">갖고 싶은 게 분명해도 직접 부탁하는 건 부담스러워요.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5. 쓰는 법: 지그재그 -->
+<section id="how" class="py-28 md:py-36 bg-white border-y border-line scroll-mt-24">
+  <div class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="font-en text-[15px] font-semibold text-accent">How it works</p>
+      <h2 class="mt-3 text-4xl md:text-5xl font-bold tracking-tight leading-tight break-keep">올리고, 알리고,<br>함께 채워요</h2>
+    </div>
+
+    <div class="mt-20 space-y-24 md:space-y-32">
+      <!-- 1단계 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20 items-center">
+        <div>
+          <p class="flex items-baseline gap-3"><span class="font-en text-5xl font-semibold text-peach">01</span><span class="text-[14px] text-ink2">생일 주인공</span></p>
+          <h3 class="mt-4 text-2xl md:text-3xl font-bold tracking-tight break-keep">갖고 싶은 선물을 올려요</h3>
+          <p class="mt-4 text-base md:text-lg text-ink2 leading-relaxed max-w-[30rem] break-keep">사진과 선물 이름, 생일 날짜를 넣으세요. 함께할 친구 수를 정하면 한 사람 몫이 얼마쯤인지 바로 보여요.</p>
+        </div>
+        <div class="bg-paper border border-line rounded-l p-6 md:p-8" aria-label="선물 올리기 화면 예시">
+          <dl class="divide-y divide-line text-[16px]">
+            <div class="flex justify-between py-3.5"><dt class="text-ink2">선물</dt><dd class="font-bold">무선 이어폰</dd></div>
+            <div class="flex justify-between py-3.5"><dt class="text-ink2">마감</dt><dd class="font-bold">12월 20일 밤 12시</dd></div>
+            <div class="flex justify-between py-3.5"><dt class="text-ink2">함께할 친구</dt><dd class="font-bold">6명</dd></div>
+            <div class="flex justify-between py-3.5"><dt class="text-ink2">한 사람 몫</dt><dd class="font-bold text-accent">약 3만 원</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- 2단계 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20 items-center">
+        <div class="md:order-2">
+          <p class="flex items-baseline gap-3"><span class="font-en text-5xl font-semibold text-peach">02</span><span class="text-[14px] text-ink2">생일 주인공</span></p>
+          <h3 class="mt-4 text-2xl md:text-3xl font-bold tracking-tight break-keep">단톡방에 링크를 보내요</h3>
+          <p class="mt-4 text-base md:text-lg text-ink2 leading-relaxed max-w-[30rem] break-keep">카카오톡으로 보내기 한 번이면 끝이에요. 친구들은 앱을 깔지 않고 선물 카드를 바로 열어 봐요.</p>
+        </div>
+        <div class="md:order-1 bg-[#F3E9E5] border border-line rounded-l p-6 md:p-8 space-y-3" aria-label="단톡방 화면 예시">
+          <div class="flex gap-2.5 items-end">
+            <span class="w-8 h-8 rounded-full bg-peach shrink-0"></span>
+            <div class="bg-white rounded-l p-4 max-w-[78%] border border-line">
+              <img src="wishmoa-logoA_20261211.svg" alt="" width="64" height="13" class="h-[13px] w-auto">
+              <p class="mt-2.5 text-[16px] font-bold tracking-tight">민지 님의 생일 선물</p>
+              <p class="text-[14px] text-ink2">갖고 싶은 선물을 함께 채워 주세요</p>
+              <p class="mt-3 h-9 rounded-m bg-soft grid place-items-center text-[14px] font-semibold">선물 카드 열기</p>
+            </div>
+          </div>
+          <div class="flex justify-end"><p class="bg-rosy rounded-l rounded-br-s px-4 py-2.5 text-[14px] max-w-[78%]">와 이거 갖고 싶다고 했던 거, 나도 보탤게</p></div>
+          <div class="flex gap-2.5 items-end">
+            <span class="w-8 h-8 rounded-full bg-soft shrink-0 border border-line"></span>
+            <p class="bg-white border border-line rounded-l rounded-bl-s px-4 py-2.5 text-[14px] max-w-[78%]">고르는 고민 덜었다, 고마워</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3단계 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20 items-center">
+        <div>
+          <p class="flex items-baseline gap-3"><span class="font-en text-5xl font-semibold text-peach">03</span><span class="text-[14px] text-ink2">친구들</span></p>
+          <h3 class="mt-4 text-2xl md:text-3xl font-bold tracking-tight break-keep">형편대로 보태요</h3>
+          <p class="mt-4 text-base md:text-lg text-ink2 leading-relaxed max-w-[30rem] break-keep">추천 금액을 누르거나 직접 쓰세요. 쓰던 송금 앱으로 주인공에게 바로 보내고, 보냈다고만 알려 주면 돼요.</p>
+        </div>
+        <div class="bg-paper border border-line rounded-l p-6 md:p-8" aria-label="보태기 화면 예시">
+          <p class="text-[18px] font-bold tracking-tight">얼마나 보탤까요?</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-5 text-[15px] font-medium">
+            <span class="h-12 grid place-items-center rounded-m border border-line bg-white">1만 원</span>
+            <span class="h-12 grid place-items-center rounded-m chip-on">3만 원</span>
+            <span class="h-12 grid place-items-center rounded-m border border-line bg-white">5만 원</span>
+            <span class="h-12 grid place-items-center rounded-m border border-line bg-white">직접 입력</span>
+          </div>
+          <div class="h-12 rounded-m bg-rosy grid place-items-center font-bold">3만 원 보태기</div>
+          <p class="mt-4 flex items-center gap-2 text-[14px] text-ink2"><iconify-icon icon="solar:check-circle-linear" width="18" class="text-accent" aria-hidden="true"></iconify-icon>보낸 뒤 보냈어요를 눌러 알려 주세요</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 약속: 벤토 -->
+<section id="promise" class="py-28 md:py-36 scroll-mt-24">
+  <div class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-end">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight break-keep">돈 이야기,<br>어색하지 않게</h2>
+      <p class="text-base md:text-lg text-ink2 leading-relaxed max-w-[30rem] break-keep lg:justify-self-end">주인공도 친구도 편하도록 만들었어요. 부탁하는 사람도, 보태는 사람도 눈치 볼 일이 없어요.</p>
+    </div>
+
+    <div class="mt-14 grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-4 md:gap-5">
+      <!-- 큰 칸 -->
+      <article class="md:row-span-2 bg-white border border-line rounded-l p-8 md:p-10 flex flex-col">
+        <iconify-icon icon="solar:eye-closed-linear" width="30" class="text-accent" aria-hidden="true"></iconify-icon>
+        <h3 class="mt-5 text-2xl md:text-[28px] font-bold tracking-tight break-keep">친구 화면에는 이것들이 보이지 않아요</h3>
+        <p class="mt-3 text-[16px] text-ink2 leading-relaxed break-keep">얼마짜리 선물인지, 누가 얼마를 냈는지 신경 쓰지 않고 마음만 보태면 돼요.</p>
+        <ul class="mt-auto pt-10 divide-y divide-line text-[17px]">
+          <li class="flex items-center justify-between py-4"><span class="strike">선물 가격</span><span class="text-[14px] text-ink2">안 보여요</span></li>
+          <li class="flex items-center justify-between py-4"><span class="strike">목표 금액</span><span class="text-[14px] text-ink2">안 보여요</span></li>
+          <li class="flex items-center justify-between py-4"><span class="strike">친구별 금액</span><span class="text-[14px] text-ink2">안 보여요</span></li>
+        </ul>
+      </article>
+
+      <article class="bg-rosy rounded-l p-7 md:p-8 flex flex-col min-h-[220px]">
+        <iconify-icon icon="solar:wallet-money-linear" width="28" aria-hidden="true"></iconify-icon>
+        <h3 class="mt-auto pt-8 text-[21px] font-bold tracking-tight break-keep">돈은 주인공 통장으로</h3>
+        <p class="mt-2 text-[15px] leading-relaxed break-keep">저희가 중간에서 돈을 맡지 않아요. 친구는 쓰던 송금 앱으로 직접 보내요.</p>
+      </article>
+
+      <article class="bg-white border border-line rounded-l p-7 md:p-8 flex flex-col min-h-[220px]">
+        <h3 class="mt-auto text-[21px] font-bold tracking-tight break-keep">한 사람 몫을 알려 줘요</h3>
+        <p class="mt-2 text-[15px] text-ink2 leading-relaxed break-keep">함께할 인원을 정하면 추천 금액이 나와요. 더 보태든 덜 보태든 자유예요.</p>
+      </article>
+
+      <article class="md:col-span-2 bg-white border border-line rounded-l p-7 md:p-8 grid grid-cols-1 sm:grid-cols-[1.25fr_1fr] gap-6 items-center">
+        <div>
+          <h3 class="text-[21px] font-bold tracking-tight break-keep">모자라도, 남아도 미리 정해 둬요</h3>
+          <p class="mt-2 text-[15px] text-ink2 leading-relaxed break-keep">열기 전에 주인공이 기준을 정하고, 친구는 링크에서 먼저 보고 보태요.</p>
+        </div>
+        <div class="space-y-2.5 text-[15px]">
+          <p class="bg-paper border border-line rounded-m px-4 py-3"><span class="text-accent font-semibold">모자라면</span> 주인공이 채워서 원래 선물을 사요</p>
+          <p class="bg-paper border border-line rounded-m px-4 py-3"><span class="text-accent font-semibold">남으면</span> 선물에 같이 써요</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 고마움 카드: 가로 긴 칸 -->
+    <article class="mt-4 md:mt-5 bg-ink text-white rounded-l p-8 md:p-10 grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-8 items-center">
+      <div>
+        <h3 class="text-2xl md:text-[28px] font-bold tracking-tight break-keep">고마운 마음은 카드로 돌려줘요</h3>
+        <p class="mt-3 text-[16px] text-white/75 leading-relaxed max-w-[30rem] break-keep">선물을 받은 뒤 마무리 카드를 만들어 단톡방에 고마움을 전해요. 받는 것으로 끝나지 않는 생일이에요.</p>
+      </div>
+      <div class="bg-paper text-ink rounded-l p-6 md:justify-self-end w-full max-w-[340px] rotate-[-2deg]">
+        <img src="wishmoa-logoA_20261211.svg" alt="" width="64" height="13" class="h-[13px] w-auto">
+        <p class="mt-5 text-[19px] font-bold tracking-tight leading-snug break-keep">덕분에 갖고 싶던 이어폰을 받았어요. 매일 들을게요.</p>
+        <p class="mt-4 text-[14px] text-ink2">민지 드림</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 7. 비교 -->
+<section id="compare" class="py-28 md:py-36 bg-white border-y border-line scroll-mt-24">
+  <div class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight break-keep max-w-2xl">같은 마음,<br>다른 생일 선물</h2>
+    <div class="mt-14 grid grid-cols-1 md:grid-cols-2 rounded-l overflow-hidden border border-line">
+      <div class="p-8 md:p-12 bg-paper">
+        <p class="text-[15px] text-ink3">지금까지의 생일</p>
+        <h3 class="mt-2 text-[22px] md:text-2xl font-bold tracking-tight text-ink2 break-keep">친구마다 따로 고른 작은 선물 여러 개</h3>
+        <ul class="mt-8 space-y-5">
+          <li class="flex gap-3"><iconify-icon icon="solar:close-circle-linear" width="22" class="text-ink3 shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><div><p class="font-semibold text-ink2 break-keep">겹치거나 취향에 안 맞기도 해요</p><p class="text-[15px] text-ink3 mt-1">고마운데 쓰지 않는 선물이 생겨요</p></div></li>
+          <li class="flex gap-3"><iconify-icon icon="solar:close-circle-linear" width="22" class="text-ink3 shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><div><p class="font-semibold text-ink2 break-keep">갖고 싶은 건 결국 내 돈으로</p><p class="text-[15px] text-ink3 mt-1">한 사람이 사 주기엔 너무 비싸요</p></div></li>
+          <li class="flex gap-3"><iconify-icon icon="solar:close-circle-linear" width="22" class="text-ink3 shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><div><p class="font-semibold text-ink2 break-keep">뭐 갖고 싶어, 묻기도 답하기도 어색해요</p><p class="text-[15px] text-ink3 mt-1">주는 친구도 고르는 데 시간을 써요</p></div></li>
+        </ul>
+      </div>
+      <div class="p-8 md:p-12 bg-soft">
+        <p class="text-[15px] text-accent font-medium">wishmoa와 함께하는 생일</p>
+        <h3 class="mt-2 text-[22px] md:text-2xl font-bold tracking-tight break-keep">함께 채우는 선물 하나</h3>
+        <ul class="mt-8 space-y-5">
+          <li class="flex gap-3"><iconify-icon icon="solar:check-circle-bold" width="22" class="text-accent shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><div><p class="font-semibold break-keep">정말 갖고 싶던 선물 하나를 받아요</p><p class="text-[15px] text-ink2 mt-1">여러 사람 마음이 한곳에 모여요</p></div></li>
+          <li class="flex gap-3"><iconify-icon icon="solar:check-circle-bold" width="22" class="text-accent shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><div><p class="font-semibold break-keep">부탁하지 않아도 링크가 대신 말해 줘요</p><p class="text-[15px] text-ink2 mt-1">원하는 선물이 카드에 적혀 있어요</p></div></li>
+          <li class="flex gap-3"><iconify-icon icon="solar:check-circle-bold" width="22" class="text-accent shrink-0 mt-0.5" aria-hidden="true"></iconify-icon><div><p class="font-semibold break-keep">친구는 고민 없이, 형편대로 보태요</p><p class="text-[15px] text-ink2 mt-1">금액은 서로 보이지 않아요</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 다음 순간들 -->
+<section class="py-24 md:py-28">
+  <div class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-10 items-center">
+    <div>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight break-keep">생일에서 시작해,<br>마음을 모을 모든 날로</h2>
+      <p class="mt-5 text-base md:text-lg text-ink2 leading-relaxed max-w-[28rem] break-keep">지금은 생일 선물부터 준비하고 있어요. 함께 축하할 날이 생기면 그때도 같은 방식으로 마음을 모아요.</p>
+    </div>
+    <ul class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-[15px]">
+      <li class="bg-rosy rounded-l p-5 min-h-[120px] flex flex-col justify-between"><iconify-icon icon="solar:gift-linear" width="24" aria-hidden="true"></iconify-icon><span class="font-bold">생일<span class="block text-[13px] font-medium mt-0.5">지금 준비 중</span></span></li>
+      <li class="bg-white border border-line rounded-l p-5 min-h-[120px] flex flex-col justify-between"><iconify-icon icon="solar:home-2-linear" width="24" class="text-ink3" aria-hidden="true"></iconify-icon><span class="font-semibold">집들이<span class="block text-[13px] font-normal text-ink3 mt-0.5">다음에</span></span></li>
+      <li class="bg-white border border-line rounded-l p-5 min-h-[120px] flex flex-col justify-between"><iconify-icon icon="solar:heart-linear" width="24" class="text-ink3" aria-hidden="true"></iconify-icon><span class="font-semibold">결혼<span class="block text-[13px] font-normal text-ink3 mt-0.5">다음에</span></span></li>
+      <li class="bg-white border border-line rounded-l p-5 min-h-[120px] flex flex-col justify-between"><iconify-icon icon="solar:stars-linear" width="24" class="text-ink3" aria-hidden="true"></iconify-icon><span class="font-semibold">출산<span class="block text-[13px] font-normal text-ink3 mt-0.5">다음에</span></span></li>
+      <li class="bg-white border border-line rounded-l p-5 min-h-[120px] flex flex-col justify-between col-span-2 sm:col-span-1"><iconify-icon icon="solar:cake-linear" width="24" class="text-ink3" aria-hidden="true"></iconify-icon><span class="font-semibold">아기 돌<span class="block text-[13px] font-normal text-ink3 mt-0.5">다음에</span></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9. 마무리: 꽉 찬 어두운 면 -->
+<section id="start" class="px-4 sm:px-6 lg:px-8 pb-6 scroll-mt-24">
+  <div class="reveal relative max-w-7xl mx-auto bg-ink text-white rounded-l overflow-hidden px-6 sm:px-12 lg:px-20 py-24 md:py-32">
+    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(40% 55% at 92% 8%, rgba(244,151,142,.12) 0%, rgba(244,151,142,0) 70%)"></div>
+    <div class="relative grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-12 items-end">
+      <div>
+        <img src="wishmoa-logoA-white_20261211.svg" alt="wishmoa." width="140" height="29" class="h-7 w-auto">
+        <h2 class="mt-10 text-4xl md:text-6xl font-bold tracking-tight leading-[1.15] break-keep">이번 생일엔<br>원하는 선물을 받아 보세요</h2>
+        <p class="mt-6 text-base md:text-lg text-white/75 leading-relaxed max-w-[30rem] break-keep">갖고 싶은 선물 하나만 정하면 시작할 수 있어요. 곧 시범 운영을 시작합니다.</p>
+      </div>
+      <div class="lg:justify-self-end w-full lg:w-auto">
+        <a href="#top" class="cta flex lg:inline-flex items-center justify-center gap-2 h-16 px-10 rounded-m bg-rosy hover:bg-press text-ink text-lg font-bold">
+          선물 올리러 가기<iconify-icon icon="solar:arrow-right-linear" width="22" aria-hidden="true"></iconify-icon>
+        </a>
+        <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/75">
+          <li class="inline-flex items-center gap-1.5"><iconify-icon icon="solar:check-circle-linear" width="16" class="text-peach" aria-hidden="true"></iconify-icon>친구는 로그인 없이</li>
+          <li class="inline-flex items-center gap-1.5"><iconify-icon icon="solar:check-circle-linear" width="16" class="text-peach" aria-hidden="true"></iconify-icon>돈은 주인공 통장으로</li>
+          <li class="inline-flex items-center gap-1.5"><iconify-icon icon="solar:check-circle-linear" width="16" class="text-peach" aria-hidden="true"></iconify-icon>금액은 비공개</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 10. 바닥 -->
+<footer class="py-14">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:justify-between gap-8 text-[14px] text-ink2">
+    <div>
+      <img src="wishmoa-logoA_20261211.svg" alt="wishmoa." width="96" height="20" class="h-5 w-auto">
+      <p class="mt-3 font-en">Little wishes, bigger smiles.</p>
+    </div>
+    <p class="max-w-[36rem] leading-relaxed break-keep">시범 운영을 준비하는 서비스예요. 화면과 문구는 바뀔 수 있어요. 만 14세 이상만 쓸 수 있어요. 카카오톡은 카카오의 상표예요.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>
