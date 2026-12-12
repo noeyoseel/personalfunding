@@ -1,0 +1,6 @@
+{
+  "type": "BANK_ACCOUNT",
+  "bankCode": "088",
+  "accountNumber": "110-123-456789",
+  "holderName": "테스트"
+}

@@ -1,0 +1,7 @@
+{
+  "targetAmount": "int",
+  "friendCount": "int",
+  "perPersonAmountRaw": "int",
+  "perPersonAmount": "int",
+  "guideCode": null
+}

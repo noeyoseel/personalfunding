@@ -1,0 +1,8 @@
+{
+  "fundingId": "str",
+  "status": "str",
+  "inviteToken": "str",
+  "inviteUrl": "str",
+  "grade": "str",
+  "openedAt": "str"
+}

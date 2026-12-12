@@ -1,0 +1,6 @@
+{
+  "deletedCards": "int",
+  "deletedPhotos": "int",
+  "failed": "int",
+  "skipped": "bool"
+}

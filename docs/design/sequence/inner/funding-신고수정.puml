@@ -107,17 +107,12 @@ else 토큰 일치
       end
       svc -> alog : 측정 기록 추가(친구 수정 1건, 별명 · 금액 원래 값 제외)
       svc -> uow : 확정(커밋)
-      svc -> prepo : 친구용 합계 조회(처음 신고 금액 합)
-      prepo --> svc : 합계 묶음
-      svc -> dom : 친구용 모인 % 구간값(친구용 합계 - 이 신고의 처음 금액, 20 단위, ADR-017 #4)
-      note right of dom
-        수정 금액은 주인공 화면 · 목표 도달 판정에만 반영.
-        친구용 %는 처음 신고 금액 기준 + 본인 제외라 수정해도 그대로
-        (토큰 없는 요약에서도 수정으로 움직이지 않음 → 수정 3회 역산 경로 차단)
+      note right of svc
+        수정 금액은 주인공 화면 · 목표 도달 판정에 반영. 응답에 모인 %는 넣지 않음
+        (FR-27 미승인, review D6 · D7 담당자 결정 2026-12-11)
       end note
-      dom --> svc : 구간값
-      svc --> rt : 수정 결과(모인 % 구간값, 종료 여부)
-      rt --> gw : 200 {reportId, progressPercent(20 단위, 본인 제외), closed} (2초 이내 본인 화면 반영)
+      svc --> rt : 수정 결과(종료 여부)
+      rt --> gw : 200 {reportId, closed} (2초 이내 본인 화면 반영)
     end
   end
   deactivate uow

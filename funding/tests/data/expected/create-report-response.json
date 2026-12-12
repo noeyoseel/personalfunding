@@ -1,0 +1,6 @@
+{
+  "reportId": "str",
+  "editToken": "str",
+  "cheerCount": "int",
+  "closed": "bool"
+}

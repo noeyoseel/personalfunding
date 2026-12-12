@@ -1,0 +1,20 @@
+[project]
+name = "local-gateway"
+version = "0.1.0"
+description = "wishmoa 로컬 개발 프록시(EXT-09 API Gateway + Lambda 인가자의 로컬 대체)"
+requires-python = ">=3.13"
+dependencies = ["PyJWT[crypto]>=2.8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "PyYAML>=6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["local_gateway*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

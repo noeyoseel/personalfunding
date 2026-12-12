@@ -1,0 +1,9 @@
+{
+  "fundingId": "str",
+  "ownerMemberId": "str",
+  "inviteToken": "str",
+  "giftName": "str",
+  "photoKey": "str",
+  "status": "str",
+  "appliedRule": null
+}

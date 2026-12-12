@@ -1,0 +1,5 @@
+{
+  "fundingId": "str",
+  "status": "str",
+  "changedAt": "str"
+}

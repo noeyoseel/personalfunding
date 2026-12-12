@@ -1,0 +1,19 @@
+{
+  "report": {
+    "reportId": "str",
+    "nickname": "str",
+    "amount": "int",
+    "originalAmount": "int",
+    "kind": "str",
+    "status": "str",
+    "reportedAt": "str",
+    "correctedAt": "str"
+  },
+  "totalReported": "int",
+  "progressPercent": "int",
+  "rules": {
+    "shortfallRule": "str",
+    "surplusRule": "str",
+    "appliedRule": "str"
+  }
+}

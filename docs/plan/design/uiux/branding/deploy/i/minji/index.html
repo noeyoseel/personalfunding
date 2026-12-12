@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>민지 님의 생일 선물 · 무선 이어폰 | wishmoa.</title>
+  <link rel="icon" href="/favicon/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+  <meta name="description" content="갖고 싶은 선물을 함께 채워 주세요. 못 보태도 괜찮아요.">
+  <!-- 예시 초대 한 건의 공유 페이지 (2026-12-11, 시연용). 배포 주소: https://wishmoa.netlify.app/i/minji/
+       프로토타입 초대 화면은 주소 끝 #s15로만 구분돼 초대마다 공유 정보를 줄 수 없어서, 공유 정보만 담은 정적 페이지를 따로 둠.
+       공유 미리보기에는 누구의 어떤 선물인지만 넣음. 목표 금액 · 친구별 금액 · 계좌 정보는 넣지 않음.
+       실제 서비스: 초대 주소마다 서버가 이 머리 부분(제목 · 설명 · 이미지)을 채우고, 이미지는 주인공이 올린 상품 사진으로 만듦 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="wishmoa">
+  <meta property="og:url" content="https://wishmoa.netlify.app/i/minji/">
+  <meta property="og:title" content="민지 님의 생일 선물 · 무선 이어폰">
+  <meta property="og:description" content="갖고 싶은 선물을 함께 채워 주세요. 못 보태도 괜찮아요.">
+  <meta property="og:image" content="https://wishmoa.netlify.app/og/og-invite-minji_20261211.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="민지 님의 생일 선물, 무선 이어폰 사진">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100dvh; display: grid; place-items: center; padding: 24px; font-family: Pretendard, system-ui, sans-serif; color: #34312E; word-break: keep-all; letter-spacing: -0.01em;
+      background: radial-gradient(60% 55% at 85% 15%, rgba(248,196,188,.55) 0%, rgba(248,196,188,0) 70%), #FFF7F5; }
+    .card { width: 100%; max-width: 360px; background: #fff; border: 1px solid #EADFDB; border-radius: 28px; padding: 20px; box-shadow: 0 40px 80px -40px rgba(158,74,67,.35); }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; font-weight: 600; color: #9E4A43; background: #FDECE9; border: 1px solid #F8C4BC; border-radius: 999px; padding: 3px 10px; }
+    .photo { margin-top: 16px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #F2EFEA; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .who { margin-top: 16px; font-size: 14px; color: #6B655F; }
+    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .ok { margin-top: 6px; font-size: 14px; color: #6B655F; }
+    .btn { margin-top: 20px; display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 6px; background: #F4978E; color: #34312E; font-weight: 700; font-size: 17px; text-decoration: none; }
+    .btn:focus-visible { outline: 2px solid #34312E; outline-offset: 3px; }
+    .fine { margin-top: 12px; text-align: center; font-size: 12px; color: #7A746E; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top"><img src="/wishmoa-logoA_20261211.svg" alt="wishmoa." width="80" height="17" style="height:17px;width:auto"><span class="badge">시연용 예시 초대</span></div>
+    <div class="photo"><img src="/images/gift-earphone-4x3_20261211.webp" alt="민지 님이 올린 선물, 무선 이어폰 사진" width="800" height="600"></div>
+    <p class="who">민지 님의 생일 선물</p>
+    <h1>무선 이어폰</h1>
+    <p class="ok">갖고 싶은 선물을 함께 채워 주세요. 못 보태도 괜찮아요.</p>
+    <a class="btn" id="open" href="/prototype/?demo=invite#s15">선물 카드 열기</a>
+    <p class="fine">로그인 없이 열려요. 실제 송금은 일어나지 않아요.</p>
+  </main>
+  <script>
+    // 링크를 누른 사람은 바로 예시 초대 화면(프로토타입 15번)으로 이어짐. 공유 미리보기 수집기는 스크립트를 실행하지 않으므로 위 머리 정보만 읽음
+    location.replace(document.getElementById('open').href);
+  </script>
+</body>
+</html>

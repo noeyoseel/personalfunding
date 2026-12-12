@@ -1,0 +1,47 @@
+{
+  "fixedLine": "못 보태도 괜찮아, 마음만으로도 고마워",
+  "inviteMessages": {
+    "BIRTHDAY": [
+      {
+        "messageId": "INV-BDAY-01",
+        "kind": "INVITE",
+        "text": "내 생일에 이거 갖고 싶어. 보태 줄 수 있는 만큼만 같이 채워 줄래?"
+      },
+      {
+        "messageId": "INV-BDAY-02",
+        "kind": "INVITE",
+        "text": "올해 생일 위시는 이거 하나! 같이 채워 주면 정말 기쁠 것 같아"
+      },
+      {
+        "messageId": "INV-BDAY-03",
+        "kind": "INVITE",
+        "text": "생일 선물 고민하지 마! 갖고 싶은 걸 골라 뒀어"
+      },
+      {
+        "messageId": "INV-BDAY-DELEGATE-01",
+        "kind": "INVITE_DELEGATE",
+        "text": "내 생일 선물 펀딩을 열었는데, 다른 친구들에게도 대신 알려 줄래?"
+      }
+    ]
+  },
+  "closingCardPhrases": [
+    {
+      "phraseId": "THX-01",
+      "text": "덕분에 갖고 싶던 선물을 받았어! 정말 고마워"
+    },
+    {
+      "phraseId": "THX-02",
+      "text": "보태 준 마음 하나하나 잘 받았어. 고마워!"
+    },
+    {
+      "phraseId": "THX-03",
+      "text": "너희 덕분에 최고의 생일이었어!"
+    }
+  ],
+  "surveyUrl": "",
+  "preview": {
+    "serviceName": "wishmoa",
+    "description": "생일 선물을 함께 마련해요",
+    "defaultImagePath": "defaults/og-default.png"
+  }
+}

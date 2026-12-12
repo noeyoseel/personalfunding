@@ -113,7 +113,7 @@
 |------|------|------|-------------|
 | correction_id | BIGINT IDENTITY | N | PK (대리 키) |
 | report_id | UUID | N | FK → report, ON DELETE CASCADE |
-| kind | VARCHAR(20) | N | `FRIEND_EDIT · AMOUNT_FIX · UNCONFIRMED · MANUAL_ADD` |
+| kind | VARCHAR(20) | N | `FRIEND_EDIT · AMOUNT_FIX · UNCONFIRMED · RESTORE · MANUAL_ADD` |
 | previous_amount · new_amount | INTEGER | Y | |
 | recorded_at | TIMESTAMPTZ | N | |
 

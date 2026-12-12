@@ -10,7 +10,6 @@ participant "참여 도메인 규칙\n(domain)" as dom
 participant "ClockPort\n(SystemClock)" as clk
 participant "FundingRepositoryPort\n(SqlFundingRepository)" as frepo
 participant "ReportRepositoryPort\n(SqlReportRepository)" as prepo
-participant "EditTokenPort\n(HmacEditTokenSigner)" as etok
 participant "PolicyConfigPort\n(설정 저장소)" as pol
 participant "ActivityLogPort\n(SqlActivityLogRepository)" as alog
 database "관계형 DB\nfunding 스키마(E)" as db
@@ -23,9 +22,9 @@ end note
 
 == 1. 초대 요약 조회 (JOIN-010 · 020 · 030) ==
 
-gw -> rt : GET /api/v1/invitations/{inviteToken}\n(선택 헤더 X-Report-Id · X-Edit-Token: 브라우저에 내 신고가 있을 때)
+gw -> rt : GET /api/v1/invitations/{inviteToken}
 activate rt
-rt -> svc : 친구용 요약 조회(초대 토큰, 내 신고 ID?, 수정 토큰?)
+rt -> svc : 친구용 요약 조회(초대 토큰)
 activate svc
 svc -> frepo : 초대 토큰으로 펀딩 조회
 activate frepo
@@ -39,26 +38,16 @@ alt 없음 · 작성 중 · 멈춤 · 정리됨
   svc --> rt : 볼 수 없음(FUNDING_UNAVAILABLE)
   rt --> gw : 404 {code: FUNDING_UNAVAILABLE} "지금은 볼 수 없는 펀딩이에요"\n(외부 시퀀스 05와 같게 없음 · 멈춤을 구분하지 않음, 지급정지 안내는 웹 앱 고정 문구)
 else 진행 중 · 종료
-  svc -> prepo : 친구용 합계 조회(주인공 몫 + 친구 신고 처음 신고 금액 합, 확인 안 됨 제외)
-  prepo -> db : 신고 합계 집계(funding_id)
-  db --> prepo : 합계 묶음
-  prepo --> svc : 합계 묶음(friend_first_total 포함)
-  opt 내 신고 ID + 수정 토큰이 함께 옴
-    svc -> etok : 수정 토큰 확인(신고 ID, 수정 토큰, 상수 시간 비교)
-    etok --> svc : 일치 여부
-    svc -> prepo : 일치하면 내 신고 조회(신고 ID, 펀딩 ID)
-    prepo --> svc : 내 신고(처음 신고 금액) 또는 없음
-    note right of svc
-      맞지 않으면 403 없이 토큰 없는 요청과 같게 처리(토큰 판별기 방지)
-    end note
-  end
-  svc -> dom : 친구용 화면 값 계산(친구용 합계 - 내 신고 처음 금액)
+  svc -> prepo : 축하 인원 조회(친구 신고 수, 주인공 몫 제외)
+  prepo -> db : 친구 신고 건수 집계(funding_id)
+  db --> prepo : 건수
+  prepo --> svc : 축하 인원
+  svc -> dom : 친구용 화면 값 계산
   note right of dom
     표시 상태: 진행 중이라도 마감 시각이 지났으면 "마감됐어요"로 봄
     (주기 작업 반영 전 틈을 화면에서 막음)
-    모인 %(progressPercent) = 친구용 합계 ÷ 목표 × 100을 20 단위로 내림한 구간값
-    (0 · 20 · 40 · 60 · 80), 100은 목표 도달 종료 때만 (ADR-017 #4, FR-27 승인 대기)
-    친구용 합계: 친구 신고는 처음 신고 금액으로만 셈 → 수정으로 움직이지 않음
+    모인 %(progressPercent)는 친구용 응답에 넣지 않음
+    (FR-27 미승인, review D6 · D7 담당자 결정 2026-12-11. 주인공 화면 %는 유지)
     축하 인원 = 친구 신고 수(주인공 몫 제외)
     추천 금액(FR-14, AI 아님): 1인 부담 원래 값의 1/4 · 1/2 · 1배를
     1만 원 단위 반올림, 최소 1만 원, 목표 초과분은 목표로 낮춤, 같은 값 1개만
@@ -66,8 +55,8 @@ else 진행 중 · 종료
   end note
   dom --> svc : 친구용 화면 값
   svc -> alog : 측정 기록 추가(초대 열람, 펀딩 ID)
-  svc --> rt : 친구용 응답(표시 상태, 주인공 별명, 선물, 모인 %, 축하 인원,\n처리 기준, 마감 시각, 추천 금액)
-  rt --> gw : 200 {status: OPEN | CLOSED_GOAL | CLOSED_DEADLINE, ownerNickname,\ngift{name, photoUrl, shopUrl}, progressPercent, cheerCount, rules, deadlineAt,\nrecommendedAmounts[] (종료면 빈 배열)} (Cache-Control: no-store)
+  svc --> rt : 친구용 응답(표시 상태, 주인공 별명, 선물, 축하 인원,\n처리 기준, 마감 시각, 추천 금액)
+  rt --> gw : 200 {status: OPEN | CLOSED_GOAL | CLOSED_DEADLINE, ownerNickname,\ngift{name, photoUrl, shopUrl}, cheerCount, rules, deadlineAt,\nrecommendedAmounts[] (종료면 빈 배열)} (Cache-Control: no-store)
 end
 deactivate svc
 deactivate rt

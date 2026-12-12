@@ -1,0 +1,4 @@
+{
+  "code": "local-test-kakao-0102",
+  "redirectUri": "http://localhost:3000/auth/kakao/callback"
+}

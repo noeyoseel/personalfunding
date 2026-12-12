@@ -1,0 +1,46 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="member" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARENT_ENVS" value="true" />
+    <envs>
+      <!-- 서버 설정 -->
+      <env name="PYTHONUNBUFFERED" value="1" />
+      <env name="SERVER_PORT" value="8081" />
+      <env name="SERVICE_NAME" value="member" />
+      <env name="APP_ENV" value="local" />
+      <env name="CORS_ALLOWED_ORIGINS" value="http://localhost:3000" />
+      <env name="LOG_LEVEL" value="INFO" />
+      <!-- 서비스 간 내부 호출 토큰 (비밀값, OS 환경변수로 주입, 세 서비스 동일) -->
+      <env name="INTERNAL_TOKEN" value="${INTERNAL_TOKEN}" />
+      <!-- 데이터베이스 (로컬 docker-compose PostgreSQL, 서비스 계정, .env의 로컬 전용 비밀번호와 동일) -->
+      <env name="DB_DSN" value="postgresql://member_app:wishmoa_app_local_pw@localhost:5432/wishmoa" />
+      <env name="DB_SCHEMA" value="member" />
+      <!-- EXT-01 카카오 로그인 (미설정, 비밀값은 OS 환경변수 참조) -->
+      <env name="KAKAO_REST_API_KEY" value="${KAKAO_REST_API_KEY}" />
+      <env name="KAKAO_CLIENT_SECRET" value="${KAKAO_CLIENT_SECRET}" />
+      <env name="KAKAO_ADMIN_KEY" value="${KAKAO_ADMIN_KEY}" />
+      <env name="KAKAO_AUTH_BASE_URL" value="https://kauth.kakao.com" />
+      <env name="KAKAO_API_BASE_URL" value="https://kapi.kakao.com" />
+      <env name="ALLOWED_REDIRECT_URIS" value="http://localhost:3000/auth/kakao/callback" />
+      <env name="KAKAO_TIMEOUT_SECONDS" value="2.0" />
+      <env name="KAKAO_RETRY_COUNT" value="1" />
+      <!-- 토큰 발급 (서명 키는 비밀값, OS 환경변수 참조) -->
+      <env name="JWT_SIGNING_KEY" value="${JWT_SIGNING_KEY}" />
+      <env name="JWT_EXPIRES_SECONDS" value="604800" />
+      <!-- funding 내부 호출 -->
+      <env name="FUNDING_BASE_URL" value="http://localhost:8082" />
+      <env name="INTERNAL_TIMEOUT_SECONDS" value="2.0" />
+      <env name="INTERNAL_RETRY_COUNT" value="1" />
+      <env name="DELETION_RETRY_BATCH_SIZE" value="100" />
+      <env name="DELETION_ALERT_THRESHOLD" value="12" />
+    </envs>
+    <option name="SDK_HOME" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/member" />
+    <option name="IS_MODULE_SDK" value="false" />
+    <option name="ADD_CONTENT_ROOTS" value="true" />
+    <option name="ADD_SOURCE_ROOTS" value="true" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/member/run_api.py" />
+    <option name="PARAMETERS" value="" />
+    <option name="MODULE_MODE" value="false" />
+    <method v="2" />
+  </configuration>
+</component>

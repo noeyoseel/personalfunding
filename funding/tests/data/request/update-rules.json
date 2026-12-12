@@ -1,0 +1,4 @@
+{
+  "shortfallRule": "SWITCH_GIFT",
+  "surplusRule": "SPEND_ON_GIFT"
+}

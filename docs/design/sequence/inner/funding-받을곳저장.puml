@@ -37,13 +37,28 @@ alt 주인공 아님 · 작성 중 아님
 else 작성 중 펀딩의 주인공
   svc -> dom : 받을 곳 검증
   note right of dom
-    링크: 인터넷 주소 형식, 직접 확인 표시 = 참 필수 (AR-19)
+    링크: 아래 순서로 검사 (AR-19, D-12)
+      1) 인터넷 주소 형식(https, 호스트 있음)
+      2) 호스트가 허용 목록 ALLOWED_TRANSFER_LINK_HOSTS
+         = ("qr.kakaopay.com",)과 정확히 같음(대소문자 무시, 끝 일치 없음),
+         사용자 정보(a@) · 포트(:8443 등) 없음
+      3) 직접 확인 표시 = 참
     계좌: 은행 목록 값, 계좌번호 숫자와 "-"만, 받는 사람 이름 필수
   end note
   dom --> svc : 검증 결과
-  alt 형식 오류 또는 직접 확인 없음
-    svc --> rt : 입력 오류(INVALID_LINK / SELF_CHECK_REQUIRED / INVALID_ACCOUNT)
-    rt --> gw : 422 {code: INVALID_LINK | SELF_CHECK_REQUIRED | INVALID_ACCOUNT}
+  alt 링크 형식 오류
+    svc --> rt : 입력 오류(INVALID_LINK)
+    rt --> gw : 422 {code: INVALID_LINK}
+  else 허용 목록에 없는 호스트(toss.me 등)
+    svc --> rt : 입력 오류(UNSUPPORTED_LINK_HOST)
+    rt --> gw : 422 {code: UNSUPPORTED_LINK_HOST}
+    note right of gw
+      웹 앱 안내: "카카오페이 송금 링크만 쓸 수 있어요.
+      계좌번호로 등록해 주세요"
+    end note
+  else 직접 확인 없음 또는 계좌 오류
+    svc --> rt : 입력 오류(SELF_CHECK_REQUIRED / INVALID_ACCOUNT)
+    rt --> gw : 422 {code: SELF_CHECK_REQUIRED | INVALID_ACCOUNT}
   else 통과
     svc -> kc : 받을 곳 값 암호화(링크 또는 계좌번호 · 이름)
     activate kc

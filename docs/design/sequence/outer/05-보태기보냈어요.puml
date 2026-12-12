@@ -17,13 +17,13 @@ note over web, funding
 서비스 간 호출 없음. 모든 응답 Cache-Control: no-store
 end note
 
-== 가입 없이 초대 보기 · 모인 정도 · 추천 금액 (UFR-JOIN-010 ~ 030) ==
+== 가입 없이 초대 보기 · 추천 금액 (UFR-JOIN-010 ~ 030) ==
 friend -> web : 단톡방 초대 링크 열기
 web -> gw : GET /api/v1/invitations/{inviteToken}
 gw -> funding : 친구용 요약 조회 (인증 없음)
 alt 진행 중
-    funding --> gw : 200 {status: OPEN, ownerNickname, gift{name, photoUrl, shopUrl}, progressPercent,\ncheerCount, rules, deadlineAt, recommendedAmounts[]}
-    note right of funding : 추천 금액은 계산 규칙(FR-14), AI 아님.\nprogressPercent 는 20 단위 구간값, 100은 목표 도달 종료 때만.\n친구 신고는 처음 신고 금액으로 셈, 내 신고 헤더가 맞으면 내 신고 제외\n(ADR-017 #4, FR-27 승인 대기)
+    funding --> gw : 200 {status: OPEN, ownerNickname, gift{name, photoUrl, shopUrl},\ncheerCount, rules, deadlineAt, recommendedAmounts[]}
+    note right of funding : 추천 금액은 계산 규칙(FR-14), AI 아님.\n친구용 응답에 모인 %는 없음\n(FR-27 미승인, review D6 · D7 담당자 결정 2026-12-11)
     gw --> web : 200
     web -> web : 브라우저 저장소에서 이 초대의 신고 ID · 진행 단계 확인 (JOIN-070)
     web --> friend : 초대 화면 (보태기 버튼, 문의 · 신고 창구 주소 한 줄)
@@ -135,7 +135,7 @@ note right of funding
 -> 측정 기록. 한 트랜잭션 (내부 시퀀스 참조)
 end note
 alt 저장 (첫 요청)
-    funding --> gw : 201 {reportId, editToken, progressPercent(20 단위 구간값, 내 신고 제외 → 신고 전과 같음),\ncheerCount, closed: true|false}
+    funding --> gw : 201 {reportId, editToken, cheerCount, closed: true|false}
     gw --> web : 201
     web -> web : 수정 토큰 보관
     web --> friend : 고마움 화면 (목표 도달이면 "다 모였어요")
@@ -163,7 +163,7 @@ opt 금액을 잘못 씀
     friend -> web : 수정 입구에서 금액 고치기
     web -> gw : PATCH /api/v1/invitations/{inviteToken}/reports/{reportId}\n(X-Edit-Token) {nickname, amount}
     gw -> funding : 신고 수정 (토큰 일치 + 진행 중일 때만, 합계 재계산)
-    funding --> gw : 200 {reportId, progressPercent, closed} 또는 403 {code: EDIT_TOKEN_MISMATCH}\n/ 404 {code: FUNDING_UNAVAILABLE | REPORT_NOT_FOUND} / 409 {code: FUNDING_CLOSED | EDIT_LIMIT_REACHED}\n/ 422 {code: NICKNAME_REQUIRED | INVALID_AMOUNT}
+    funding --> gw : 200 {reportId, closed} 또는 403 {code: EDIT_TOKEN_MISMATCH}\n/ 404 {code: FUNDING_UNAVAILABLE | REPORT_NOT_FOUND} / 409 {code: FUNDING_CLOSED | EDIT_LIMIT_REACHED}\n/ 422 {code: NICKNAME_REQUIRED | INVALID_AMOUNT}
     gw --> web : 응답
 end
 

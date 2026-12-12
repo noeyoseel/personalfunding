@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "photoKey": "str",
+      "referenced": "bool",
+      "fundingIds": [
+        "str"
+      ],
+      "fundingStatus": "str",
+      "deleted": "bool"
+    }
+  ],
+  "fundings": [
+    {
+      "fundingId": "str",
+      "exists": "bool",
+      "status": "str"
+    }
+  ]
+}

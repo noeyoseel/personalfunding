@@ -1,0 +1,19 @@
+{
+  "status": "str",
+  "ownerNickname": "str",
+  "gift": {
+    "name": "str",
+    "photoUrl": "str",
+    "shopUrl": "str"
+  },
+  "cheerCount": "int",
+  "rules": {
+    "shortfallRule": "str",
+    "surplusRule": "str",
+    "appliedRule": null
+  },
+  "deadlineAt": "str",
+  "recommendedAmounts": [
+    "int"
+  ]
+}

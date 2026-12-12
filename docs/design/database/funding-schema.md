@@ -176,7 +176,7 @@ CREATE TABLE IF NOT EXISTS funding.report_correction (
     CONSTRAINT fk_report_correction_report FOREIGN KEY (report_id)
         REFERENCES funding.report (report_id) ON DELETE CASCADE,
     CONSTRAINT ck_report_correction_kind CHECK (kind IN
-        ('FRIEND_EDIT', 'AMOUNT_FIX', 'UNCONFIRMED', 'MANUAL_ADD'))
+        ('FRIEND_EDIT', 'AMOUNT_FIX', 'UNCONFIRMED', 'RESTORE', 'MANUAL_ADD'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_report_correction_report

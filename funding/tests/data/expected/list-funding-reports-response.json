@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "reportId": "str",
+      "nickname": "str",
+      "amount": "int",
+      "originalAmount": null,
+      "kind": "str",
+      "status": "str",
+      "reportedAt": "str",
+      "correctedAt": null
+    }
+  ],
+  "totalReported": "int",
+  "targetAmount": "int",
+  "progressPercent": "int",
+  "unconfirmedCount": "int",
+  "correctable": "bool",
+  "correctionUntil": "str",
+  "rules": {
+    "shortfallRule": "str",
+    "surplusRule": "str",
+    "appliedRule": "str"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "str",
+  "transferLink": null,
+  "bankCode": "str",
+  "bankName": "str",
+  "accountNumber": "str",
+  "holderName": "str",
+  "holderNameNoticeCode": "str",
+  "guideCode": "str"
+}

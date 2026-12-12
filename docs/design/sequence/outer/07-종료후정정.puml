@@ -33,8 +33,8 @@ else 조회
 end
 
 == 바로잡기 ==
-owner -> web : 통장과 견주어 "금액 고침" 또는 "확인 안 됨" 표시
-web -> gw : POST /api/v1/fundings/{fundingId}/reports/{reportId}/corrections\n{type: AMOUNT_FIX | UNCONFIRMED, amount}
+owner -> web : 통장과 견주어 "금액 고침" · "확인 안 됨" 표시 · 확인 안 됨 되돌리기
+web -> gw : POST /api/v1/fundings/{fundingId}/reports/{reportId}/corrections\n{type: AMOUNT_FIX | UNCONFIRMED | RESTORE, amount(AMOUNT_FIX만)}
 gw -> funding : 정정 요청
 note right of funding : 정정 이력 추가(추가 전용) + 합계 재계산.\n측정 기록은 건수만 (이름 없음)
 alt 정정 기간 지남 · "다 받았어요" 뒤

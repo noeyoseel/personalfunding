@@ -1,0 +1,40 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="funding" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARENT_ENVS" value="true" />
+    <envs>
+      <!-- 서버 설정 -->
+      <env name="PYTHONUNBUFFERED" value="1" />
+      <env name="SERVER_PORT" value="8082" />
+      <env name="SERVICE_NAME" value="funding" />
+      <env name="APP_ENV" value="local" />
+      <env name="CORS_ALLOWED_ORIGINS" value="http://localhost:3000" />
+      <env name="LOG_LEVEL" value="INFO" />
+      <!-- 서비스 간 내부 호출 토큰 (비밀값, OS 환경변수로 주입, 세 서비스 동일) -->
+      <env name="INTERNAL_TOKEN" value="${INTERNAL_TOKEN}" />
+      <!-- 데이터베이스 (로컬 docker-compose PostgreSQL, 서비스 계정, .env의 로컬 전용 비밀번호와 동일) -->
+      <env name="DB_DSN" value="postgresql://funding_app:wishmoa_app_local_pw@localhost:5432/wishmoa" />
+      <env name="DB_SCHEMA" value="funding" />
+      <!-- AWS 로컬 대체 (LocalStack, 가짜 키는 LocalStack 관례값) -->
+      <env name="AWS_DEFAULT_REGION" value="ap-northeast-2" />
+      <env name="AWS_ENDPOINT_URL" value="http://localhost:4566" />
+      <env name="AWS_ACCESS_KEY_ID" value="test" />
+      <env name="AWS_SECRET_ACCESS_KEY" value="test" />
+      <env name="KMS_KEY_ID" value="alias/wishmoa-receiver-local" />
+      <env name="POLICY_PARAMETER_PREFIX" value="/wishmoa/local/funding/" />
+      <env name="POLICY_CACHE_SECONDS" value="60" />
+      <!-- 신고 수정 토큰 (비밀값, OS 환경변수 참조) -->
+      <env name="EDIT_TOKEN_SECRET" value="${EDIT_TOKEN_SECRET}" />
+      <env name="INVITE_BASE_URL" value="http://localhost:3000/i/" />
+      <env name="PHOTO_BASE_URL" value="http://localhost:4566/wishmoa-photo-local/" />
+    </envs>
+    <option name="SDK_HOME" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/funding" />
+    <option name="IS_MODULE_SDK" value="false" />
+    <option name="ADD_CONTENT_ROOTS" value="true" />
+    <option name="ADD_SOURCE_ROOTS" value="true" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/funding/run_api.py" />
+    <option name="PARAMETERS" value="" />
+    <option name="MODULE_MODE" value="false" />
+    <method v="2" />
+  </configuration>
+</component>

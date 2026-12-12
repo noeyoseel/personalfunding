@@ -1,0 +1,11 @@
+{
+  "occasion": "str",
+  "messages": [
+    {
+      "messageId": "str",
+      "kind": "str",
+      "text": "str",
+      "fixedLine": "str"
+    }
+  ]
+}

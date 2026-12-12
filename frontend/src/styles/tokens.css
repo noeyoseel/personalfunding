@@ -1,0 +1,45 @@
+/*
+ * wishmoa 디자인 토큰 - 색 · 글꼴 · 모서리 값은 이 파일 한 곳에서만 정함.
+ * 출처: docs/plan/design/uiux/prototype-final/index.html 의 tailwind.config (theme.extend)
+ *       와 <style> 블록. 브랜드 확정값(2026-12-11): 로지 코랄 #F4978E, 페이퍼 #FFF7F5,
+ *       차콜 #34312E, 딥로즈 #9E4A43.
+ * 프로토타입이 바뀌면 이 파일만 맞추면 됨. `@theme static`이라 모든 값이 CSS 변수(--color-*)로도 나옴.
+ */
+@theme static {
+  /* 색 (prototype-final tailwind.config colors) */
+  --color-paper: #fff7f5; /* 바탕 */
+  --color-line: #eadfdb; /* 테두리 */
+  --color-soft: #fdece9; /* 옅은 강조 면 */
+  --color-peach: #f8c4bc; /* 안내 상자 테두리 */
+  --color-rosy: #f4978e; /* 로지 코랄 - 주 버튼 */
+  --color-press: #e8857b; /* 주 버튼 눌림 */
+  --color-accent: #9e4a43; /* 딥로즈 */
+  --color-ink: #34312e; /* 차콜 - 본문 · 진한 버튼 */
+  --color-ink2: #625c56; /* 보조 글자 - 바탕(#fff7f5) 대비 6.07 */
+  --color-ink3: #6f6963; /* 안내 글자 - 바탕(#fff7f5) 대비 5.13, 옅은 면(#fdece9) 4.73 */
+  --color-numeral: #cf5f54; /* 큰 숫자(22px 굵게) 전용 코랄. 흰 면 대비 3.88(큰 글자 기준 3) */
+  --color-err: #9c2c6b; /* 오류 */
+
+  /* 프로토타입 <style> 안에 직접 적힌 값 */
+  --color-ink-hover: #4a4642; /* .btn-dark:hover */
+  --color-disabled-bg: #eeebe7; /* .btn-primary:disabled 바탕 */
+  --color-disabled-fg: #9a948e; /* .btn-primary:disabled 글자 */
+  --color-radio-border: #b9b0aa;
+
+  /* 글꼴 (Pretendard + Plus Jakarta Sans, 자체 포함) */
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --font-en: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Pretendard Variable', Pretendard, sans-serif;
+
+  /* 모서리 (prototype-final borderRadius) */
+  --radius-s: 2px;
+  --radius-m: 6px;
+  --radius-l: 12px;
+  --radius-xl2: 20px;
+
+  /* 그림자 · 바탕 효과 (프로토타입 .glass, .device) */
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 24px -12px rgba(158, 74, 67, 0.18);
+  --shadow-device: 0 40px 80px -40px rgba(158, 74, 67, 0.45);
+
+  /* 화면 폭: 모바일 웹 한 종류(프로토타입 .device 390px) */
+  --size-screen: 390px;
+}

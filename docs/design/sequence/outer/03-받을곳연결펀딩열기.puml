@@ -16,15 +16,19 @@ note over web, kms
 end note
 
 == 송금 앱 링크 연결 (UFR-RECV-010) ==
-owner -> web : 송금 앱 링크 붙여 넣기 + "내 링크가 맞아요" 확인 체크
+owner -> web : 카카오페이 송금 링크 붙여 넣기 + "내 링크가 맞아요" 확인 체크
+note right of web
+  D-12(2026-12-12): 링크는 호스트가 정확히 qr.kakaopay.com인 https만 허용.
+  화면은 계좌번호를 먼저 권하고 링크 칸 이름은 "카카오페이 송금 링크"
+end note
 web -> gw : PUT /api/v1/fundings/{fundingId}/receiver\n{type: TRANSFER_LINK, transferLink, ownerConfirmed: true}
 gw -> funding : 받을 곳 저장 요청
 funding -> kms : 받을 곳 암호화 요청
 kms --> funding : 암호문
-alt 형식 오류 · 확인 체크 없음
-    funding --> gw : 422 {code: INVALID_LINK | SELF_CHECK_REQUIRED}
+alt 형식 오류 · 허용 안 된 호스트 · 확인 체크 없음
+    funding --> gw : 422 {code: INVALID_LINK | UNSUPPORTED_LINK_HOST | SELF_CHECK_REQUIRED}
     gw --> web : 422
-    web --> owner : 입력 안내
+    web --> owner : 입력 안내(UNSUPPORTED_LINK_HOST면 "계좌번호로 등록해 주세요")
 else 열린 뒤 (작성 중 아님)
     funding --> gw : 409 {code: FUNDING_ALREADY_OPEN}
     gw --> web : 409

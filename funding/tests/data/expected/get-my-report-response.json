@@ -1,0 +1,6 @@
+{
+  "reportId": "str",
+  "nickname": "str",
+  "amount": "int",
+  "editable": "bool"
+}

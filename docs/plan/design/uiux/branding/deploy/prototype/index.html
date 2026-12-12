@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>wishmoa. 프로토타입 v0.2</title>
-  <!-- wishmoa 개인 시안 프로토타입 v0.2 (2026-12-11, 팀 합의 전). v0.1(../prototype/)은 그대로 둠.
+  <link rel="icon" href="../favicon/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png">
+  <meta name="description" content="wishmoa 시연용 프로토타입. 실제 로그인과 송금 없이 주인공과 친구 화면을 눌러 볼 수 있어요.">  <!-- wishmoa 프로토타입 v0.2 (2026-12-11 팀 확정본, 개발 기준). 2026-12-11 branding/prototype-v0.2에서 옮김. v0.1은 ../prototype/
        v0.2: 디자인은 v0.1 그대로. 기획 문서(PRD_20261209.md, uiux_20261209.md)와 맞추고 화면 사이 상태를 하나로 이음.
        팀 프로토타입과 데이터 저장소에는 연결하지 않음. 모든 입력은 이 브라우저 탭 안에서만 쓰이고 새로 고치면 사라짐 -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -121,6 +124,9 @@
 
   <div class="device relative mx-auto min-[900px]:mx-0 bg-paper overflow-hidden flex flex-col" id="device">
 
+    <!-- 시연 표시: 실제 로그인 · 송금이 일어나지 않는 시안임을 늘 알림 -->
+    <p id="demoBadge" class="absolute left-3 top-3 z-20 inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-white/85 border border-peach text-[11px] font-semibold text-accent pointer-events-none"><span class="w-1.5 h-1.5 rounded-full bg-rosy" aria-hidden="true"></span>시연용 · 실제 송금 없음</p>
+
     <button id="navToggle" class="min-[900px]:hidden absolute right-2 top-0 z-20 glass h-11 px-3 rounded-l text-[13px] font-semibold flex items-center gap-1.5" aria-label="화면 목록 열기">
       <iconify-icon icon="solar:list-linear" width="18" aria-hidden="true"></iconify-icon>화면 목록
     </button>
@@ -168,9 +174,9 @@
       <div class="appbar"></div>
       <div class="flex-1 scroll px-6 pt-4 pb-6">
         <h2 class="title">갖고 싶은 선물을<br>알려 주세요</h2>
-        <button id="photoBox" class="mt-6 w-full aspect-[4/3] rounded-xl2 border border-dashed border-peach bg-soft grid place-items-center text-center" aria-label="선물 사진 고르기 (시연)">
+        <button id="photoBox" class="relative mt-6 w-full aspect-[4/3] rounded-xl2 border border-dashed border-peach bg-soft grid place-items-center text-center overflow-hidden" aria-label="선물 사진 고르기 (시연)">
           <span id="photoEmpty"><iconify-icon icon="solar:camera-linear" width="32" class="text-accent" aria-hidden="true"></iconify-icon><span class="block mt-2 text-[14px] text-ink2">선물 사진 올리기</span></span>
-          <span id="photoFilled" class="hidden"><iconify-icon icon="solar:gift-linear" width="44" class="text-rosy" aria-hidden="true"></iconify-icon><span class="block mt-2 text-[13px] text-ink3">사진을 올렸어요 (시연, 다시 누르면 지워요)</span></span>
+          <span id="photoFilled" class="hidden absolute inset-0"><img src="../images/gift-earphone-4x3_20261211.webp" alt="올린 선물 사진: 무선 이어폰 (시연용 예시 사진)" class="w-full h-full object-cover"><span class="absolute left-3 bottom-3 rounded-m bg-white/90 px-2.5 py-1 text-[12px] text-ink2">시연용 예시 사진 · 다시 누르면 지워요</span></span>
         </button>
         <div class="mt-6"><label class="label" for="giftName">선물 이름</label><input id="giftName" class="field" value="무선 이어폰" maxlength="40"><p class="error hidden" data-err="giftName">이 칸을 채워 주세요.</p></div>
         <div class="mt-5"><label class="label" for="giftPrice">가격</label><div class="relative"><input id="giftPrice" class="field pr-10 text-right font-semibold" inputmode="numeric" value="180,000"><span class="absolute right-4 top-1/2 -translate-y-1/2 text-ink2">원</span></div><p class="error hidden" data-err="giftPrice">이 칸을 채워 주세요.</p></div>
@@ -325,7 +331,7 @@
         <div class="px-6 pt-14 pb-6 bg-white border-b border-line">
           <div class="flex items-center justify-between"><img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="80" height="17" class="h-[17px] w-auto"><span class="text-[13px] font-semibold text-accent" data-bind="dday"></span></div>
           <div class="mt-6 flex gap-4 items-center">
-            <div class="w-20 h-20 rounded-l bg-soft grid place-items-center shrink-0"><iconify-icon icon="solar:gift-linear" width="32" class="text-rosy" aria-hidden="true"></iconify-icon></div>
+            <div class="w-20 h-20 rounded-l bg-soft grid place-items-center shrink-0 overflow-hidden"><img data-gift-img src="../images/gift-earphone-square_20261211.webp" alt="" class="w-full h-full object-cover hidden"><iconify-icon data-gift-icon icon="solar:gift-linear" width="32" class="text-rosy" aria-hidden="true"></iconify-icon></div>
             <div><p class="text-[13px] text-ink2" data-bind="myStatus">내 펀딩</p><p class="text-[20px] font-bold tracking-tight" data-bind="giftName"></p><p class="text-[13px] text-ink2"><span data-bind="deadline"></span>까지</p></div>
           </div>
         </div>
@@ -337,6 +343,11 @@
           </div>
           <!-- 진행 중: 별명만 -->
           <div id="myOpen">
+            <!-- 새 알림: 친구의 '보냈어요'는 알림일 뿐, 입금 확인이 아님 -->
+            <div id="newAlert" class="hidden mt-5 rounded-l bg-white border border-peach p-4 flex gap-3">
+              <span class="w-9 h-9 rounded-full bg-soft grid place-items-center shrink-0"><iconify-icon icon="solar:bell-bing-linear" width="18" class="text-accent" aria-hidden="true"></iconify-icon></span>
+              <div><p class="text-[12px] font-semibold text-accent">새 알림 · 친구가 알려 왔어요</p><p class="mt-0.5 text-[15px] font-bold"><span data-bind="lastNick"></span> 님이 '보냈어요'를 눌렀어요</p><p class="mt-1 text-[13px] text-ink2 leading-relaxed">아직 입금 확인 전이에요. 통장에 들어왔는지는 직접 확인해 주세요.</p></div>
+            </div>
             <p class="mt-7 text-[15px] font-bold flex items-center gap-1.5"><iconify-icon icon="solar:bell-linear" width="18" class="text-accent" aria-hidden="true"></iconify-icon>보냈다고 알려 온 친구</p>
             <ul class="mt-3 card divide-y divide-line text-[15px]" id="nameList"></ul>
             <p class="hint">친구별 금액은 펀딩이 끝난 뒤 통장과 맞춰 볼 때 보여요.</p>
@@ -345,7 +356,7 @@
           <!-- 끝난 뒤: 통장과 맞춰 보기 (읽기만) -->
           <div id="myEnded" class="hidden">
             <div class="notice mt-5"><p class="font-bold">미리 정한 기준</p><p class="mt-1" data-bind="ruleResult"></p></div>
-            <p class="mt-7 text-[15px] font-bold">통장과 맞춰 보기</p>
+            <p class="mt-7 text-[15px] font-bold flex items-center justify-between gap-2">통장과 맞춰 보기<span id="matchChip" class="shrink-0 inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold"></span></p>
             <p class="hint mt-1">친구가 알린 금액을 통장 입금과 견줘 보세요. 이 목록은 나만 봐요.</p>
             <ul class="mt-3 card divide-y divide-line text-[15px]" id="amountList"></ul>
             <p class="hint">금액 고치기, 입금 더하기는 이 시안에 아직 없어요.</p>
@@ -364,7 +375,8 @@
       <div class="flex-1 scroll px-6 pt-16 pb-6">
         <p class="text-[14px] text-accent font-medium" data-bind="endTitle">펀딩이 끝났어요</p>
         <h2 class="title mt-2">받기를 마무리했어요</h2>
-        <p class="sub">계좌 정보(송금 앱 링크, 계좌번호)를 지웠어요.</p>
+        <p class="sub">친구들이 알린 '보냈어요'를 통장 입금과 맞춰 보고, 다 받았다고 확인했어요. 계좌 정보(송금 앱 링크, 계좌번호)는 지웠어요.</p>
+        <p class="mt-4 inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-ink text-white text-[13px] font-semibold"><iconify-icon icon="solar:check-circle-bold" width="16" aria-hidden="true"></iconify-icon>입금 확인 끝 · 주인공이 확인함</p>
         <div class="mt-8 card p-5">
           <div class="flex justify-between text-[15px]"><span class="text-ink2">알려 온 금액</span><span class="font-bold" data-bind="total"></span></div>
           <div class="flex justify-between text-[15px] mt-3"><span class="text-ink2">함께한 친구</span><span class="font-bold" data-bind="reportCount"></span></div>
@@ -406,7 +418,10 @@
       <div class="flex-1 scroll pb-6">
         <div class="px-5 pt-12 flex items-center justify-between"><img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="80" height="17" class="h-[17px] w-auto"><span class="text-[13px] font-semibold text-accent" data-bind="dday"></span></div>
         <div class="px-5 mt-5">
-          <div class="aspect-[4/3] rounded-xl2 bg-soft grid place-items-center"><div class="text-center"><iconify-icon icon="solar:gift-linear" width="44" class="text-rosy" aria-hidden="true"></iconify-icon><p class="mt-1 text-[13px] text-ink3" data-bind="photoLabel"></p></div></div>
+          <div class="relative aspect-[4/3] rounded-xl2 bg-soft grid place-items-center overflow-hidden">
+            <img data-gift-img id="invitePhoto" src="../images/gift-earphone-4x3_20261211.webp" alt="" class="absolute inset-0 w-full h-full object-cover hidden">
+            <div data-gift-icon class="text-center"><iconify-icon icon="solar:gift-linear" width="44" class="text-rosy" aria-hidden="true"></iconify-icon><p class="mt-1 text-[13px] text-ink3" data-bind="photoLabel"></p></div>
+          </div>
           <p class="mt-5 text-[14px] text-ink2">민지 님의 생일 선물</p>
           <p class="text-[24px] font-bold tracking-tight" data-bind="giftName"></p>
           <a href="#" id="shopLink" class="inline-flex items-center gap-1 min-h-[32px] text-[14px] text-ink2 underline underline-offset-4 decoration-line" data-toast="쇼핑몰은 시연에서 열지 않아요">쇼핑몰에서 보기<iconify-icon icon="solar:arrow-right-up-linear" width="14" aria-hidden="true"></iconify-icon></a>
@@ -417,7 +432,7 @@
         <div class="mt-8 px-5 pt-5 border-t border-line text-[12px] text-ink3 space-y-1"><p>문의, 신고: 주소 미정</p><p>개인정보 처리방침</p></div>
       </div>
       <div class="px-5 pb-8" id="joinArea"><button class="btn-primary" data-go="s16">보태기</button></div>
-      <div class="px-5 pb-8 hidden" id="reportedArea"><p class="h-[52px] rounded-m border border-line bg-white grid place-items-center text-[15px] font-semibold text-ink2">이미 '보냈어요'를 알렸어요</p><button class="btn-text w-full mt-1" data-go="s18">내 신고 고치기</button></div>
+      <div class="px-5 pb-8 hidden" id="reportedArea"><p class="h-[52px] rounded-m border border-line bg-white grid place-items-center text-[15px] font-semibold text-ink2">이미 '보냈어요'를 알렸어요</p><p class="mt-2 text-[13px] text-ink2 text-center leading-relaxed">입금은 민지 님이 통장에서 직접 확인해요.<br>확인 결과는 따로 알려 드리지 않아요.</p><button class="btn-text w-full mt-1" data-go="s18">내 신고 고치기</button></div>
     </section>
 
     <!-- 16 보탤 금액 -->
@@ -482,7 +497,8 @@
         <div class="w-16 h-16 rounded-full bg-white border border-line grid place-items-center"><iconify-icon icon="solar:hand-heart-linear" width="30" class="text-accent" aria-hidden="true"></iconify-icon></div>
         <h2 class="mt-6 text-[30px] leading-[1.25] font-bold tracking-tight" data-bind="thanksTitle">고마워요!</h2>
         <p class="mt-3 text-[16px] text-ink2 leading-relaxed">민지 님에게 <span data-bind="myNick"></span> 님이 보냈다고 알렸어요. 금액은 다른 친구에게 보이지 않아요.</p>
-        <p class="mt-2 text-[14px] text-ink3 leading-relaxed">민지 님 통장에는 보낸 사람 이름과 금액이 찍혀요.</p>
+        <p class="mt-2 text-[14px] text-ink3 leading-relaxed">민지 님 통장에는 보낸 사람 이름과 금액이 찍혀요. 입금 확인은 민지 님이 통장에서 직접 해요.</p>
+        <p class="mt-5 self-start inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white border border-peach text-[13px] font-semibold text-accent"><iconify-icon icon="solar:bell-linear" width="15" aria-hidden="true"></iconify-icon>'보냈어요' 알림 보냄 · 입금 확인 전</p>
       </div>
       <div class="px-6 pb-8"><button class="btn-line" data-go="s15">펀딩 화면으로</button></div>
     </section>
@@ -546,6 +562,7 @@
   <div class="sheet max-h-[80dvh] overflow-y-auto"><div class="w-10 h-1 rounded-full bg-line mx-auto mb-4"></div><nav id="screenNavM" class="space-y-5 text-[15px]"></nav><div class="demo-tools mt-5 text-[15px]"></div></div>
 </div>
 
+<script src="../wishmoa-demo-example.js"></script>
 <script>
 (function () {
   /* ---------- 정책 값 (PRD_20261209.md) ---------- */
@@ -569,7 +586,7 @@
   var S;
   function fresh() {
     return {
-      gift: { name: '', price: 0, photo: false, url: '' },
+      gift: { name: '', price: 0, photo: true, url: '' },   // 시연: 예시 선물 사진을 올린 상태로 시작 (실제 서비스는 주인공이 올린 상품 사진)
       target: 0, targetTouched: false, people: 6,
       recv: { type: 'link', link: '', opened: false, checked: false, bank: '', accNo: '', accName: '' },
       rule: { short: null, over: null },
@@ -656,7 +673,8 @@
   function setBind(key, val) { document.querySelectorAll('[data-bind="' + key + '"]').forEach(function (el) { el.textContent = val; }); }
   function render() {
     var t = total(), r = recos(), sh = share();
-    var dl = S.deadline ? Math.ceil((new Date(S.deadline) - new Date()) / 86400000) : null;
+    // 시연 예시만 한국 시간 마감 시각(S.demoDeadlineMs)으로 셈. 일반 펀딩은 그대로
+    var dl = S.deadline ? Math.ceil(((S.demoDeadlineMs && window.WM_DEMO && S.deadline === WM_DEMO.deadlineInput ? S.demoDeadlineMs : new Date(S.deadline)) - new Date()) / 86400000) : null;
     setBind('giftName', S.gift.name || '선물');
     setBind('giftMeta', [won(S.gift.price), S.gift.photo ? '사진 1장' : '', S.gift.url ? '쇼핑몰 주소' : ''].filter(Boolean).join(' · '));
     setBind('target', won(S.target));
@@ -675,6 +693,15 @@
     setBind('myStatus', S.status === 'full' ? '다 모였어요' : S.status === 'closed' || S.status === 'done' ? '마감됐어요' : '내 펀딩');
     setBind('endTitle', S.status === 'full' || (S.status === 'done' && S.endReason === 'full') ? '다 모였어요' : '마감됐어요');
     setBind('photoLabel', S.gift.photo ? '주인공이 올린 선물 사진' : '선물 사진이 없어요');
+    document.querySelectorAll('[data-gift-img]').forEach(function (el) { el.classList.toggle('hidden', !S.gift.photo); });
+    document.querySelectorAll('[data-gift-icon]').forEach(function (el) { el.classList.toggle('hidden', S.gift.photo); });
+    $('invitePhoto').alt = S.gift.photo ? '민지 님이 올린 선물 사진: ' + (S.gift.name || '선물') + ' (시연용 예시 사진)' : '';
+    var last = S.reports[S.reports.length - 1];
+    setBind('lastNick', last ? last.nick : '');
+    $('newAlert').classList.toggle('hidden', !last);
+    var chip = $('matchChip'), confirmed = S.status === 'done';
+    chip.textContent = confirmed ? '입금 확인 끝' : '확인 전 · 친구가 알린 금액';
+    chip.className = 'shrink-0 inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold ' + (confirmed ? 'bg-ink text-white' : 'bg-soft text-accent border border-peach');
     setBind('planned', won(S.me.planned)); setBind('myNick', S.me.nick);
     setBind('bank', S.recv.bank); setBind('accNo', S.recv.accNo); setBind('accName', S.recv.accName);
     setBind('thanksTitle', S.status === 'full' ? '목표를 다 채웠어요!' : '고마워요!');
@@ -686,7 +713,7 @@
     var isEnded = ended();
     $('myOpen').classList.toggle('hidden', isEnded); $('myEnded').classList.toggle('hidden', !isEnded);
     $('myOpenActions').classList.toggle('hidden', isEnded); $('myEndedActions').classList.toggle('hidden', !isEnded || S.status === 'done');
-    $('nameList').innerHTML = S.reports.length ? S.reports.map(function (x) { return '<li class="px-5 py-4">' + esc(x.nick) + '</li>'; }).join('') : '<li class="px-5 py-4 text-ink2">아직 보탠 친구가 없어요. 단톡방에 알려 볼까요?</li>';
+    $('nameList').innerHTML = S.reports.length ? S.reports.map(function (x) { return '<li class="flex items-center justify-between gap-3 px-5 py-4"><span>' + esc(x.nick) + '</span><span class="text-[12px] text-ink2">보냈다고 알림</span></li>'; }).join('') : '<li class="px-5 py-4 text-ink2">아직 보탠 친구가 없어요. 단톡방에 알려 볼까요?</li>';
     $('amountList').innerHTML = S.reports.length ? S.reports.map(function (x) { return '<li class="flex justify-between px-5 py-4"><span>' + esc(x.nick) + '</span><span class="font-semibold">' + won(x.amount) + '</span></li>'; }).join('') : '<li class="px-5 py-4 text-ink2">알려 온 친구가 없어요.</li>';
 
     // 14 카드
@@ -808,7 +835,8 @@
   $('loginBtn').addEventListener('click', function () { show(S.status === 'draft' ? 's01' : 's11', true); });
 
   /* ---------- 02 선물 ---------- */
-  $('photoBox').addEventListener('click', function () { S.gift.photo = !S.gift.photo; $('photoEmpty').classList.toggle('hidden', S.gift.photo); $('photoFilled').classList.toggle('hidden', !S.gift.photo); });
+  function syncPhotoBox() { $('photoEmpty').classList.toggle('hidden', S.gift.photo); $('photoFilled').classList.toggle('hidden', !S.gift.photo); }
+  $('photoBox').addEventListener('click', function () { S.gift.photo = !S.gift.photo; syncPhotoBox(); });
   function money(input, onChange) { input.addEventListener('input', function () { var v = num(input.value); input.value = v ? v.toLocaleString('ko-KR') : ''; if (onChange) onChange(v); }); }
   money($('giftPrice'), function (v) { if (!S.targetTouched) { $('target').value = v ? v.toLocaleString('ko-KR') : ''; S.target = v; } });
 
@@ -927,10 +955,53 @@
   window.addEventListener('hashchange', function () { var id = location.hash.slice(1); var cur = document.querySelector('[data-screen].active'); if (document.querySelector('[data-screen="' + id + '"]') && (!cur || cur.dataset.screen !== id)) show(id, false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
 
-  window.__wm = { state: function () { return S; }, recos: recos };   // 검증용
-  setPeople(6); collect(); S.target = num($('target').value);
+  /* ---------- 시연 장면: 같은 탭 안의 예시 데이터로 주인공 ↔ 친구 상태를 이음 ----------
+     쓰는 곳: 랜딩 '친구가 받는 초대 보기'(?demo=invite), 시연 흐름 페이지(flow-script.html, ?flow=1&scene=…)
+     송금 · 카카오 로그인 · 공유는 여기서도 흉내만 냄 */
+  function clearRules() {
+    S.rule = { short: null, over: null };
+    document.querySelectorAll('[data-rule] .option').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
+    $('ruleNext').disabled = true; $('ruleErr').classList.remove('hidden');
+  }
+  function base() {
+    closeSheets(); S = fresh(); history = []; S.editReturn = false;
+    $('giftName').value = '무선 이어폰'; $('giftPrice').value = '180,000'; $('giftUrl').value = ''; $('target').value = '180,000';
+    clearRules(); $('ruleAgree').checked = false; setPeople(6);
+    var D = window.WM_DEMO;   // 랜딩 미리보기와 같은 예시 마감 (한국 시간)
+    if (D) { $('bday').value = D.bdayISO; $('deadline').value = D.deadlineInput; }
+    collect(); syncPhotoBox();
+    if (D) S.demoDeadlineMs = D.deadlineMs;
+  }
+  function openQuietly() { if (S.status !== 'draft') return; collect(); pickRule('short', 'fill'); pickRule('over', 'use'); S.status = 'open'; }
+  function addReport(nick, amount, asMe) {
+    var f = asMe ? S.me : newFriend();
+    S.reports.push({ id: f.id, nick: nick, amount: amount });
+    if (asMe) { S.me.nick = nick; S.me.planned = amount; S.me.reported = true; S.me.pendingRemit = false; }
+  }
+  function closeFunding() { S.status = 'closed'; S.endReason = 'closed'; }
+  var SCENES = {
+    'host-upload':    function () { show('s02', false); },
+    'host-share':     function () { openQuietly(); show('s10', false); },
+    'friend-open':    function () { openQuietly(); show('s15', 'link'); },
+    'friend-amount':  function () { openQuietly(); S.me.planned = 30000; history = ['s15']; show('s16', false); },
+    'friend-confirm': function () { openQuietly(); S.me.planned = 30000; history = ['s15', 's16']; show('s17', false); },
+    'friend-report':  function () { openQuietly(); S.me.planned = 30000; S.me.pendingRemit = true; S.me.nick = '윤서'; history = ['s17']; show('s18', false); },
+    'friend-sent':    function () { openQuietly(); addReport('지호', 20000); addReport('윤서', 30000, true); show('s19', false); },
+    'host-alert':     function () { openQuietly(); addReport('지호', 20000); addReport('윤서', 30000, true); show('s11', false); },
+    'host-match':     function () { openQuietly(); addReport('지호', 20000); addReport('윤서', 30000, true); closeFunding(); show('s11', false); },
+    'host-done':      function () { openQuietly(); addReport('지호', 20000); addReport('윤서', 30000, true); closeFunding(); S.status = 'done'; S.recv.link = ''; show('s13', false); },
+    'friend-reopen':  function () { openQuietly(); addReport('지호', 20000); addReport('윤서', 30000, true); show('s15', 'link'); },
+    'friend-closed':  function () { openQuietly(); addReport('지호', 20000); addReport('윤서', 30000, true); closeFunding(); show('s15', 'link'); }
+  };
+  function scene(name) { if (!SCENES[name]) return false; base(); SCENES[name](); return true; }
+
+  window.__wm = { state: function () { return S; }, recos: recos, scene: scene };   // 검증 · 시연 흐름 페이지용
+  setPeople(6); collect(); S.target = num($('target').value); syncPhotoBox();
+  var params = new URLSearchParams(location.search);
+  if (params.get('flow') === '1') { $('navToggle').style.display = 'none'; }   // 시연 흐름 페이지 안에서는 화면 목록 버튼을 숨김
+  var startScene = params.get('scene') || (params.get('demo') === 'invite' ? 'friend-open' : '');
   var start = (location.hash || '').replace('#', '');
-  show(document.querySelector('[data-screen="' + start + '"]') ? start : 's00', start === 's15' ? 'link' : false);
+  if (!(startScene && scene(startScene))) show(document.querySelector('[data-screen="' + start + '"]') ? start : 's00', start === 's15' ? 'link' : false);
 })();
 </script>
 </body>

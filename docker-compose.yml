@@ -1,0 +1,82 @@
+# wishmoa 로컬 백킹서비스 (PostgreSQL, LocalStack) + mock 프로파일(Prism 3개)
+# 기동: docker compose up -d / Mock 포함: docker compose --profile mock up -d
+# Redis · MQ 는 dev-plan 10-2 에서 불필요로 판정되어 포함하지 않음
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # AWS 대체 (EXT-03 KMS, EXT-04 S3, EXT-06 SSM). latest 는 라이선스 필요하여 커뮤니티 4.9 고정
+  localstack:
+    image: localstack/localstack:4.9
+    environment:
+      SERVICES: kms,s3,ssm
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-northeast-2}
+      PHOTO_BUCKET: ${PHOTO_BUCKET}
+      POLICY_PARAMETER_PREFIX: ${POLICY_PARAMETER_PREFIX}
+    ports:
+      - "${LOCALSTACK_PORT:-4566}:4566"
+    volumes:
+      - ./docker/localstack/init:/etc/localstack/init/ready.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_localstack/init/ready | grep -q '\"completed\": true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Mock 서버: 명세별 Prism 3개 + 경로 분배 진입점 1개(MOCK_PORT). Prism latest(5.15.10)는 isPrimary 오류로 기동 실패하여 5.14.2 고정
+  prism-member:
+    image: stoplight/prism:5.14.2
+    profiles: ["mock"]
+    command: mock -h 0.0.0.0 /api/member-api.yaml
+    volumes:
+      - ./docs/design/api:/api:ro
+    ports:
+      - "${MOCK_MEMBER_PORT:-4011}:4010"
+
+  prism-funding:
+    image: stoplight/prism:5.14.2
+    profiles: ["mock"]
+    command: mock -h 0.0.0.0 /api/funding-api.yaml
+    volumes:
+      - ./docs/design/api:/api:ro
+    ports:
+      - "${MOCK_FUNDING_PORT:-4012}:4010"
+
+  prism-share:
+    image: stoplight/prism:5.14.2
+    profiles: ["mock"]
+    command: mock -h 0.0.0.0 /api/share-api.yaml
+    volumes:
+      - ./docs/design/api:/api:ro
+    ports:
+      - "${MOCK_SHARE_PORT:-4013}:4010"
+
+  mock-gateway:
+    image: nginx:1.27-alpine
+    profiles: ["mock"]
+    depends_on:
+      - prism-member
+      - prism-funding
+      - prism-share
+    volumes:
+      - ./docker/mock-gateway/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${MOCK_PORT:-4010}:4010"
+
+volumes:
+  postgres-data:

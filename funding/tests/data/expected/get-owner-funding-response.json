@@ -1,0 +1,39 @@
+{
+  "fundingId": "str",
+  "status": "str",
+  "gift": {
+    "name": "str",
+    "price": "int",
+    "shopUrl": "str",
+    "photoKey": "str",
+    "photoUrl": "str"
+  },
+  "targetAmount": "int",
+  "expectedFriendCount": "int",
+  "perPersonAmount": "int",
+  "totalReported": "int",
+  "progressPercent": "int",
+  "ownerContribution": null,
+  "cheerCount": "int",
+  "cheererNicknames": [
+    "str"
+  ],
+  "rules": {
+    "shortfallRule": "str",
+    "surplusRule": "str",
+    "appliedRule": null
+  },
+  "birthday": "str",
+  "deadlineAt": "str",
+  "grade": "str",
+  "inviteUrl": "str",
+  "receiver": {
+    "type": "str",
+    "maskedValue": "str"
+  },
+  "missingItems": [],
+  "closedAt": null,
+  "correctionUntil": null,
+  "correctable": "bool",
+  "receiptConfirmedAt": null
+}

@@ -1,0 +1,6 @@
+{
+  "targetAmount": "int",
+  "expectedFriendCount": "int",
+  "minAmount": "int",
+  "maxAmount": "int"
+}

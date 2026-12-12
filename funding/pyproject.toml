@@ -1,0 +1,62 @@
+[project]
+name = "funding"
+version = "0.1.0"
+description = "wishmoa 펀딩 서비스(펀딩 생애, 참여 신고·합계·정정, 받을 곳 암호화)"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.167.0",
+    "uvicorn[standard]>=0.56.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "psycopg[binary]>=3.3.10",
+    "psycopg-pool>=3.3.4",
+    "boto3>=1.44.23",
+    "cryptography>=45.0.0",
+]
+
+[project.optional-dependencies]
+# 마이그레이션 실행 환경에만 설치함. 앱 코드는 SQLAlchemy를 import하지 않음(ADR-019)
+migration = [
+    "alembic>=1.16.0",
+    "SQLAlchemy>=2.0.0",
+]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "ruff>=0.17.7",
+    "import-linter>=2.17",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m \"not integration\""
+markers = [
+    "integration: 로컬 PostgreSQL(docker-compose)이 필요한 어댑터 시험",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "D1"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D1", "E501"]
+"alembic/*" = ["D1", "E501"]
+
+[tool.mypy]
+files = ["app"]
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true

@@ -38,7 +38,7 @@ end
 friend -> web : 초대 링크 다시 열기
 web -> gw : GET /api/v1/invitations/{inviteToken}
 gw -> funding : 친구용 요약 조회
-funding --> gw : 200 {status: CLOSED_DEADLINE | CLOSED_GOAL, progressPercent, cheerCount,\nrules{shortfallRule, surplusRule, appliedRule}, recommendedAmounts: []}
+funding --> gw : 200 {status: CLOSED_DEADLINE | CLOSED_GOAL, cheerCount,\nrules{shortfallRule, surplusRule, appliedRule}, recommendedAmounts: []}
 gw --> web : 200 (no-store)
 web --> friend : "마감됐어요 / 다 모였어요" (받을 곳 · 보태기 버튼 숨김)
 

@@ -51,10 +51,10 @@ end
 deactivate svc
 deactivate rt
 
-== 2. 금액 바로잡기 · 확인 안 됨 ==
+== 2. 금액 바로잡기 · 확인 안 됨 · 되돌리기 ==
 
-gw -> rt : POST /api/v1/fundings/{fundingId}/reports/{reportId}/corrections\n{type: AMOUNT_FIX | UNCONFIRMED, amount(AMOUNT_FIX만)}
-rt -> rt : 요청 모델 검증 (형식 오류 · AMOUNT_FIX 금액 없음 -> 422 {code: VALIDATION_FAILED | INVALID_AMOUNT})
+gw -> rt : POST /api/v1/fundings/{fundingId}/reports/{reportId}/corrections\n{type: AMOUNT_FIX | UNCONFIRMED | RESTORE, amount(AMOUNT_FIX만)}
+rt -> rt : 요청 모델 검증 (형식 오류 · AMOUNT_FIX 금액 없음 · RESTORE에 금액 있음 -> 422 {code: VALIDATION_FAILED | INVALID_AMOUNT})
 activate rt
 rt -> svc : 신고 정정(회원 ID, 펀딩 ID, 신고 ID, 정정 내용)
 activate svc
@@ -74,13 +74,19 @@ else 종료 전 · 정정 기간 끝남 · "다 받았어요" 뒤
   svc -> uow : 되돌림
   svc --> rt : 상태 오류(FUNDING_NOT_CLOSED / CORRECTION_CLOSED)
   rt --> gw : 409 {code: FUNDING_NOT_CLOSED | CORRECTION_CLOSED}
+else RESTORE이고 신고가 이미 ACTIVE (멱등)
+  note right of svc : 변경 · 정정 이력 · 측정 기록 없음 (UNCONFIRMED 반복과 같은 방식)
+  svc -> uow : 확정(커밋)
+  svc --> rt : 정정 결과(현재 신고, 합계, 모인 %, 기준 한 줄)
+  rt --> gw : 200 {report, totalReported, progressPercent, rules}
 else 정정 가능
-  svc -> prepo : 신고 변경 + 정정 이력 추가(종류 "금액 고침" | "확인 안 됨", 이전 · 새 값)
+  note right of svc : RESTORE(D-08) = UNCONFIRMED 신고만 ACTIVE로 되돌림, 합계에 그 신고 금액을 다시 더함
+  svc -> prepo : 신고 변경 + 정정 이력 추가(종류 "금액 고침" | "확인 안 됨" | "되돌리기", 이전 · 새 값)
   prepo --> svc : 완료
-  svc -> prepo : 합계 다시 계산용 집계 조회
-  prepo --> svc : 친구 신고(확인 안 됨 제외) + 주인공 몫 + 더한 입금 합, 친구 인원
+  svc -> svc : 현재 합계에 차이만큼 더하고 뺌(금액 고침 = 새 금액 - 이전 금액, 확인 안 됨 = 그 금액 뺌,\n되돌리기 RESTORE = 그 금액 다시 더함). 친구 인원도 같은 방식으로 증감
+  note right of svc : 집계를 다시 읽지 않고 현재 값에 더하고 빼는 방식 (세 정정 종류 모두 같음)
   svc -> frepo : 합계 · 친구 인원 갱신 (상태는 바꾸지 않음)
-  svc -> alog : 측정 기록 추가(정정 종류별 1건, 금액 비율, 이름 제외)
+  svc -> alog : 측정 기록 추가(CORRECTION_APPLIED, choice = AMOUNT_FIX | UNCONFIRMED | RESTORE 1건, 금액 비율, 이름 제외)
   svc -> uow : 확정(커밋)
   svc --> rt : 정정 결과(바뀐 신고, 합계, 모인 %, 기준 한 줄)
   rt --> gw : 200 {report, totalReported, progressPercent, rules}

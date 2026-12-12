@@ -1,0 +1,8 @@
+{
+  "name": "str",
+  "price": "int",
+  "shopUrl": "str",
+  "photoKey": null,
+  "photoUrl": null,
+  "defaultTargetAmount": "int"
+}

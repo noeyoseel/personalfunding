@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>wishmoa. 시연 흐름 — 선물 한 건, 처음부터 끝까지</title>
+  <link rel="icon" href="../favicon/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png">
+  <meta name="description" content="예시 선물 한 건으로 주인공과 친구 화면이 어떻게 이어지는지 보여 주는 wishmoa 시연 흐름이에요. 실제 송금은 일어나지 않아요.">
+  <!-- wishmoa 시연 흐름 (2026-12-11). 예시 선물 한 건(민지 님 · 무선 이어폰)을 4장 12단계로 보여 줌.
+       오른쪽 휴대폰은 같은 폴더의 index.html(프로토타입 v0.2)을 ?flow=1&scene=… 로 띄우고, 단계마다 같은 탭 안의 예시 데이터로 상태를 바꿈.
+       친구에게 보이는 상태는 PRD FR-23(친구별 확인을 따로 보내지 않음) 범위만 씀. 송금은 끝까지 시연 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'], en: ['"Plus Jakarta Sans"', 'Pretendard', 'sans-serif'] },
+          colors: {
+            paper: '#FFF7F5', line: '#EADFDB', soft: '#FDECE9', peach: '#F8C4BC',
+            rosy: '#F4978E', press: '#E8857B', accent: '#9E4A43',
+            ink: '#34312E', ink2: '#6B655F', ink3: '#7A746E',
+          },
+          borderRadius: { s: '2px', m: '6px', l: '12px', xl2: '20px' },
+        },
+      },
+    }
+  </script>
+  <style>
+    body { word-break: keep-all; letter-spacing: -0.01em; }
+    .mesh {
+      background:
+        radial-gradient(60% 55% at 85% 10%, rgba(248,196,188,.55) 0%, rgba(248,196,188,0) 70%),
+        radial-gradient(45% 45% at 5% 95%, rgba(253,236,233,.9) 0%, rgba(253,236,233,0) 70%),
+        #FFF7F5;
+    }
+    a:focus-visible, button:focus-visible { outline: 2px solid #34312E; outline-offset: 3px; }
+    .step { transition: background-color .2s ease, color .2s ease; }
+    .step[aria-current="step"] { background: #fff; color: #34312E; font-weight: 600; box-shadow: 0 1px 0 rgba(234,223,219,1), 0 8px 20px -14px rgba(158,74,67,.35); }
+    .step[aria-current="step"] .dot { background: #F4978E; border-color: #F4978E; }
+    .card-in { animation: cardIn .35s cubic-bezier(.16,1,.3,1); }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .phone { width: 390px; height: min(800px, calc(100dvh - 120px)); border-radius: 44px; border: 10px solid #34312E; box-shadow: 0 40px 80px -40px rgba(158,74,67,.45); }
+    @media (max-width: 1023px) {
+      .phone { width: 100%; max-width: 390px; height: 680px; border-width: 8px; border-radius: 36px; }
+    }
+    .chips { scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: reduce) { .card-in { animation: none; } .step { transition: none; } }
+  </style>
+</head>
+<body class="mesh text-ink font-sans antialiased min-h-[100dvh]">
+
+<header class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 flex items-center justify-between">
+  <a href="/" class="inline-flex items-center h-11" aria-label="wishmoa. 소개 페이지로"><img src="../wishmoa-logoA_20261211.svg" alt="wishmoa." width="96" height="20" class="h-5 w-auto"></a>
+  <span class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/80 border border-peach text-[13px] font-semibold text-accent"><span class="w-1.5 h-1.5 rounded-full bg-rosy" aria-hidden="true"></span>시연 · 실제 송금 없음</span>
+</header>
+
+<!-- 모바일: 위쪽 고정 이동 (아래쪽은 호스팅 배지가 가려서 위에 둠) -->
+<div class="lg:hidden sticky top-0 z-30 mt-4 px-4 py-2.5 bg-paper/90 backdrop-blur border-y border-line flex items-center gap-2">
+  <button class="prev h-11 px-3 rounded-m border border-line bg-white font-semibold inline-flex items-center gap-1 disabled:opacity-40" aria-label="이전 단계"><iconify-icon icon="solar:alt-arrow-left-linear" width="18" aria-hidden="true"></iconify-icon>이전</button>
+  <span class="font-en text-[13px] font-semibold text-ink3 px-1 tabular-nums"><span class="mNo"></span> / 12</span>
+  <button class="next flex-1 h-11 px-4 rounded-m bg-rosy font-bold inline-flex items-center justify-center gap-1 disabled:opacity-40">다음 단계<iconify-icon icon="solar:alt-arrow-right-linear" width="18" aria-hidden="true"></iconify-icon></button>
+</div>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 lg:pt-12 pb-16 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-10 lg:gap-16 items-start">
+
+  <!-- 왼쪽: 이야기 -->
+  <div class="min-w-0">
+    <p class="text-[14px] font-medium text-accent">시연 흐름 · 프로토타입 v0.2</p>
+    <h1 class="mt-3 text-[34px] md:text-[44px] font-bold tracking-tight leading-[1.15] break-keep">선물 한 건,<br>처음부터 끝까지</h1>
+    <p class="mt-4 text-[16px] md:text-[17px] text-ink2 leading-relaxed max-w-[34rem] break-keep">민지 님의 생일 선물 <b class="font-semibold text-ink">무선 이어폰</b> 한 건으로 주인공과 친구 화면이 어떻게 이어지는지 보여 드려요. 오른쪽 화면도 직접 눌러 볼 수 있어요.</p>
+
+    <!-- 지금 단계 -->
+    <section id="current" class="mt-8 card-in bg-white border border-line rounded-xl2 p-6 md:p-7" aria-live="polite">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="curWho" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[13px] font-semibold"></span>
+        <span class="font-en text-[13px] font-semibold text-ink3"><span id="curNo"></span> / <span id="curTotal"></span></span>
+      </div>
+      <h2 id="curTitle" class="mt-4 text-[24px] md:text-[26px] font-bold tracking-tight leading-snug break-keep"></h2>
+      <p id="curBody" class="mt-3 text-[16px] text-ink2 leading-relaxed break-keep"></p>
+      <div class="mt-5 pt-5 border-t border-line flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span class="text-[13px] text-ink3">지금 상태</span>
+        <span id="curState" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[13px] font-semibold"></span>
+      </div>
+      <p id="curNote" class="mt-3 text-[13px] text-ink3 leading-relaxed break-keep"></p>
+      <div class="mt-6 hidden lg:flex gap-2">
+        <button class="prev h-12 px-5 rounded-m border border-line bg-white hover:bg-paper font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"><iconify-icon icon="solar:alt-arrow-left-linear" width="18" aria-hidden="true"></iconify-icon>이전</button>
+        <button class="next flex-1 h-12 px-5 rounded-m bg-rosy hover:bg-press font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-40">다음 단계<iconify-icon icon="solar:alt-arrow-right-linear" width="18" aria-hidden="true"></iconify-icon></button>
+      </div>
+    </section>
+
+    <!-- 모바일: 장 고르기 -->
+    <nav class="chips lg:hidden mt-6 -mx-4 px-4 flex gap-2 overflow-x-auto" aria-label="장 고르기" id="chapterChips"></nav>
+
+    <!-- 데스크톱: 전체 단계 -->
+    <nav class="hidden lg:block mt-10" aria-label="시연 단계" id="stepNav"></nav>
+
+    <!-- 두 상태의 차이 -->
+    <section class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="두 상태의 차이">
+      <div class="rounded-l bg-white border border-peach p-5">
+        <p class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent"><iconify-icon icon="solar:bell-linear" width="16" aria-hidden="true"></iconify-icon>'보냈어요' 알림</p>
+        <p class="mt-2 text-[15px] leading-relaxed break-keep">친구가 송금한 뒤 누르는 알림이에요. <b class="font-semibold">입금 확인이 아니에요.</b> wishmoa는 실제 입금을 보지 못해요.</p>
+      </div>
+      <div class="rounded-l bg-ink text-white p-5">
+        <p class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-peach"><iconify-icon icon="solar:check-circle-bold" width="16" aria-hidden="true"></iconify-icon>입금 확인 끝</p>
+        <p class="mt-2 text-[15px] leading-relaxed text-white/85 break-keep">마감 뒤 주인공이 통장과 맞춰 보고 '다 받았어요'를 눌러야 돼요. 친구별 확인 결과는 따로 보내지 않아요.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 오른쪽: 휴대폰 -->
+  <div class="lg:sticky lg:top-8 flex justify-center">
+    <div class="phone overflow-hidden bg-paper">
+      <iframe id="proto" title="wishmoa 프로토타입 화면 (시연)" src="index.html?flow=1&scene=host-upload" class="w-full h-full block border-0"></iframe>
+    </div>
+  </div>
+</main>
+
+
+<script>
+(function () {
+  var WHO = {
+    host:   { label: '주인공 화면', icon: 'solar:crown-minimalistic-linear', cls: 'bg-ink text-white' },
+    friend: { label: '친구 화면', icon: 'solar:users-group-rounded-linear', cls: 'bg-soft text-accent border border-peach' }
+  };
+  var STATE = {
+    draft:    { label: '펀딩 준비 중', cls: 'bg-white border border-line text-ink2', icon: 'solar:pen-linear' },
+    open:     { label: '펀딩 열림', cls: 'bg-white border border-line text-ink', icon: 'solar:gift-linear' },
+    reported: { label: "'보냈어요' 알림 · 입금 확인 전", cls: 'bg-soft border border-peach text-accent', icon: 'solar:bell-linear' },
+    closed:   { label: '마감 · 입금 확인 전', cls: 'bg-white border border-line text-ink', icon: 'solar:hourglass-linear' },
+    done:     { label: '입금 확인 끝 · 주인공이 확인함', cls: 'bg-ink text-white', icon: 'solar:check-circle-bold' }
+  };
+  var CHAPTERS = [
+    { title: '주인공이 선물을 올리고 링크를 보내요', steps: [
+      { scene: 'host-upload', who: 'host', state: 'draft', title: '갖고 싶은 선물을 올려요',
+        body: '선물 사진과 이름, 가격을 넣고 함께할 친구 수와 받을 곳, 모자랄 때 · 남을 때 기준을 정해요.',
+        note: '실제 서비스에서는 주인공이 올린 상품 사진이 초대 화면과 공유 카드에 그대로 쓰여요. 지금 사진은 시연용 예시예요.' },
+      { scene: 'host-share', who: 'host', state: 'open', title: '단톡방에 링크를 보내요',
+        body: '공유 카드에는 누구의 어떤 선물인지와 "못 보태도 괜찮아요"만 들어가요.',
+        note: '목표 금액, 친구별 금액, 받을 곳은 공유 미리보기에 넣지 않아요. 카카오톡 보내기는 시연이라 실제로 열리지 않아요.' }
+    ] },
+    { title: '친구가 초대를 열고 보태요', steps: [
+      { scene: 'friend-open', who: 'friend', state: 'open', title: '로그인 없이 초대를 열어요',
+        body: '선물, 마감, 미리 정한 기준이 보여요. 선물 가격과 목표 금액은 친구 화면에 보이지 않아요.', note: '' },
+      { scene: 'friend-amount', who: 'friend', state: 'open', title: '보탤 금액을 골라요',
+        body: '추천 금액을 누르거나 직접 써요. 형편대로 보태면 돼요.', note: '추천 금액은 한 사람 몫을 바탕으로 1만 원 단위로 나와요.' },
+      { scene: 'friend-confirm', who: 'friend', state: 'open', title: '보내기 전에 확인해요',
+        body: '송금 앱에 나온 받는 분 이름이 생일 친구와 같은지 확인하라고 알려 줘요. 돈은 wishmoa를 거치지 않고 민지 님에게 바로 가요.',
+        note: "'송금 앱으로 보내기'는 시연이라 실제 앱이 열리지 않고, 돈도 오가지 않아요." },
+      { scene: 'friend-report', who: 'friend', state: 'open', title: "송금을 마치고 '보냈어요'를 눌러요",
+        body: '주인공이 알아볼 별명과 실제로 보낸 금액을 알려요. 이 정보는 다른 친구에게 보이지 않아요.', note: '' },
+      { scene: 'friend-sent', who: 'friend', state: 'reported', title: '주인공에게 알림이 갔어요',
+        body: "친구 쪽 일은 여기까지예요. 이 상태는 '보냈다고 알렸다'는 뜻이고, 입금이 확인됐다는 뜻은 아니에요.", note: '' }
+    ] },
+    { title: '주인공이 알림을 받고 입금을 확인해요', steps: [
+      { scene: 'host-alert', who: 'host', state: 'reported', title: '보냈다는 알림을 받아요',
+        body: "윤서 님이 '보냈어요'를 눌렀다는 알림이 와요. 진행 중에는 알린 친구의 별명만 보여요.",
+        note: 'wishmoa는 실제 입금을 확인하지 않아요. 통장에 들어왔는지는 주인공이 직접 봐요.' },
+      { scene: 'host-match', who: 'host', state: 'closed', title: '마감 뒤 통장과 맞춰 봐요',
+        body: '펀딩이 끝나면 별명별로 알려 온 금액이 보여요. 통장 입금과 견줘 보는 용도라 주인공만 봐요.', note: '' },
+      { scene: 'host-done', who: 'host', state: 'done', title: "'다 받았어요'로 확인을 마쳐요",
+        body: '통장과 맞춰 본 뒤 다 받았다고 확인하면, 이때 처음으로 입금 확인이 끝난 상태가 돼요. 계좌 정보는 바로 지워요.',
+        note: '확인은 펀딩 전체에 한 번 해요. 친구별로 확인 결과를 보내지는 않아요.' }
+    ] },
+    { title: '친구가 다시 열면', steps: [
+      { scene: 'friend-reopen', who: 'friend', state: 'reported', title: '진행 중에 같은 링크를 다시 열면',
+        body: "이미 '보냈어요'를 알렸다는 안내와 '내 신고 고치기'가 보여요. 다시 보태라고 하지 않아요.",
+        note: '입금 확인은 주인공이 통장에서 하며, 확인 결과를 친구에게 따로 알리지 않아요.' },
+      { scene: 'friend-closed', who: 'friend', state: 'closed', title: '마감된 링크를 열면',
+        body: '보태기 대신 마감 안내가 보여요. 이제 보내지 않아도 된다고 알려 줘요.',
+        note: '목표를 다 채워 끝난 경우에는 "이미 다 모였어요"라고 보여요.' }
+    ] }
+  ];
+
+  var STEPS = [];
+  CHAPTERS.forEach(function (c, ci) { c.steps.forEach(function (s) { s.chapter = ci; STEPS.push(s); }); });
+  var cur = 0, frame = document.getElementById('proto');
+  var $ = function (id) { return document.getElementById(id); };
+
+  // 단계 목록 (데스크톱)
+  var nav = $('stepNav'), html = '';
+  CHAPTERS.forEach(function (c, ci) {
+    html += '<div class="' + (ci ? 'mt-6' : '') + '"><p class="text-[13px] font-semibold text-accent"><span class="font-en">0' + (ci + 1) + '</span> · ' + c.title + '</p><ol class="mt-2 space-y-1">';
+    c.steps.forEach(function (s) {
+      var i = STEPS.indexOf(s);
+      html += '<li><button class="step w-full text-left flex items-center gap-3 px-3 py-2 rounded-m text-[15px] text-ink2 hover:bg-white/70" data-i="' + i + '"><span class="dot w-2 h-2 rounded-full border border-ink3 shrink-0"></span>' + s.title + '</button></li>';
+    });
+    html += '</ol></div>';
+  });
+  nav.innerHTML = html;
+
+  // 장 고르기 (모바일)
+  $('chapterChips').innerHTML = CHAPTERS.map(function (c, ci) {
+    return '<button class="chap shrink-0 h-10 px-4 rounded-full border border-line bg-white text-[14px] font-semibold whitespace-nowrap" data-c="' + ci + '"><span class="font-en text-accent">0' + (ci + 1) + '</span> ' + c.title + '</button>';
+  }).join('');
+
+  function runScene(name) {
+    try {
+      var w = frame.contentWindow;
+      if (w && w.__wm && w.__wm.scene) { w.__wm.scene(name); return; }
+    } catch (e) { /* 다른 출처(로컬 파일 등)면 주소로 다시 엶 */ }
+    frame.src = 'index.html?flow=1&scene=' + encodeURIComponent(name);
+  }
+
+  function go(i, fromLoad) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    var s = STEPS[cur], who = WHO[s.who], st = STATE[s.state];
+    var card = $('current'); card.classList.remove('card-in'); void card.offsetWidth; card.classList.add('card-in');
+    $('curWho').className = 'inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[13px] font-semibold ' + who.cls;
+    $('curWho').innerHTML = '<iconify-icon icon="' + who.icon + '" width="15" aria-hidden="true"></iconify-icon>' + who.label;
+    $('curNo').textContent = cur + 1; $('curTotal').textContent = STEPS.length;
+    document.querySelectorAll('.mNo').forEach(function (el) { el.textContent = cur + 1; });
+    $('curTitle').textContent = s.title; $('curBody').textContent = s.body;
+    $('curState').className = 'inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[13px] font-semibold ' + st.cls;
+    $('curState').innerHTML = '<iconify-icon icon="' + st.icon + '" width="15" aria-hidden="true"></iconify-icon>' + st.label;
+    $('curNote').textContent = s.note || ''; $('curNote').classList.toggle('hidden', !s.note);
+    document.querySelectorAll('.step').forEach(function (b) { if (+b.dataset.i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.chap').forEach(function (b) { var on = +b.dataset.c === s.chapter; b.classList.toggle('bg-ink', on); b.classList.toggle('text-white', on); b.classList.toggle('border-ink', on); b.classList.toggle('bg-white', !on); });
+    document.querySelectorAll('.prev').forEach(function (b) { b.disabled = cur === 0; });
+    document.querySelectorAll('.next').forEach(function (b) { b.disabled = cur === STEPS.length - 1; b.lastChild && (b.firstChild.textContent = cur === STEPS.length - 1 ? '끝까지 봤어요' : '다음 단계'); });
+    if (!fromLoad) runScene(s.scene);
+    history.replaceState(null, '', '#step-' + (cur + 1));
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.step,.chap,.prev,.next'); if (!b || b.disabled) return;
+    if (b.classList.contains('step')) go(+b.dataset.i);
+    else if (b.classList.contains('chap')) go(STEPS.findIndex(function (s) { return s.chapter === +b.dataset.c; }));
+    else if (b.classList.contains('prev')) go(cur - 1);
+    else go(cur + 1);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest('input,textarea,select')) return;
+    if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  var m = /#step-(\d+)/.exec(location.hash), first = m ? +m[1] - 1 : 0;
+  if (first > 0) { frame.src = 'index.html?flow=1&scene=' + STEPS[Math.min(first, STEPS.length - 1)].scene; }
+  go(first, true);
+})();
+</script>
+</body>
+</html>

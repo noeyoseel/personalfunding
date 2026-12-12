@@ -757,9 +757,10 @@ components:
           example: https://cdn.wishmoa.example/photos/k7Qm2xLp9RtV4bNc8sWe1a.jpg
         surveyUrl:
           type: string
-          format: uri
-          description: 친구용 서비스 밖 사후 설문지 주소(SP-11)
-          example: https://forms.example.com/wishmoa-friend-survey
+          description: |
+            친구용 서비스 밖 사후 설문지 주소(SP-11). 실제 주소는 시범 운영 전 담당자가 제공(D-07).
+            정해지기 전에는 빈 문자열이며, 웹 앱은 빈 값 · 임시 주소면 설문 링크를 숨김(D-11, 2026-12-12)
+          example: ''
 
     PhotoCleanupJobResponse:
       type: object

@@ -1,0 +1,343 @@
+/*
+ * 공통 부품 모양 - 프로토타입 <style type="text/tailwindcss"> 의 .btn .field .card 등을 그대로 옮김.
+ * 값은 tokens.css 변수를 씀. 새 색을 여기서 정하지 않음.
+ */
+@layer components {
+  .btn {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 52px;
+    border-radius: var(--radius-m);
+    font-size: 17px;
+    font-weight: 700;
+    transition: background-color 0.15s, color 0.15s;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--color-rosy);
+    color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: var(--color-press);
+    }
+  }
+  .btn-primary:disabled {
+    background: var(--color-disabled-bg);
+    color: var(--color-disabled-fg);
+    cursor: not-allowed;
+  }
+  .btn-dark {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  @media (hover: hover) {
+    .btn-dark:hover {
+      background: var(--color-ink-hover);
+    }
+  }
+  .btn-line {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    .btn-line:hover {
+      background: var(--color-paper);
+    }
+  }
+  .btn-kakao {
+    background: #fee500;
+    color: #191919;
+  }
+  @media (hover: hover) {
+    .btn-kakao:hover {
+      background: #f4dc00;
+    }
+  }
+  .btn:disabled:not(.btn-primary) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-ink2);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-line);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .btn-text:hover {
+      color: var(--color-ink);
+    }
+  }
+  .label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .field {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--color-line);
+    background: #fff;
+    font-size: 17px;
+    color: var(--color-ink);
+  }
+  .field::placeholder {
+    color: var(--color-ink3);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ink);
+  }
+  .field.bad {
+    border-color: var(--color-err);
+  }
+  .hint {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.625;
+    color: var(--color-ink2);
+  }
+  .error {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-err);
+  }
+  .title {
+    font-size: 24px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .sub {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.625;
+    color: var(--color-ink2);
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl2);
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 16px;
+    border-radius: var(--radius-l);
+    border: 1px solid var(--color-line);
+    background: #fff;
+    cursor: pointer;
+  }
+  .option.on {
+    border-color: var(--color-ink);
+    background: var(--color-soft);
+  }
+  .chip {
+    height: 56px;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--color-line);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .chip.on {
+    border-color: var(--color-ink);
+    background: var(--color-soft);
+  }
+  .notice {
+    border-radius: var(--radius-l);
+    background: var(--color-soft);
+    border: 1px solid var(--color-peach);
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.625;
+  }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 1.625;
+    cursor: pointer;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    accent-color: var(--color-ink);
+    flex-shrink: 0;
+  }
+  .check input:disabled + span {
+    color: var(--color-disabled-fg);
+  }
+  .radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-radio-border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: grid;
+    place-items: center;
+  }
+  .option.on .radio {
+    border-color: var(--color-ink);
+  }
+  .option.on .radio::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-ink);
+  }
+  .mesh {
+    background:
+      radial-gradient(60% 50% at 90% 10%, rgba(248, 196, 188, 0.55) 0%, rgba(248, 196, 188, 0) 70%),
+      radial-gradient(50% 40% at 0% 100%, rgba(253, 236, 233, 0.9) 0%, rgba(253, 236, 233, 0) 70%), #fff7f5;
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(234, 223, 219, 0.9);
+    box-shadow: var(--shadow-glass);
+  }
+  .scroll {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .float {
+    animation: wm-float 9s ease-in-out infinite;
+  }
+  .screen-enter {
+    animation: wm-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sheet-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(52, 49, 46, 0.38);
+    animation: wm-fade 0.2s ease;
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 20px 24px;
+    max-height: 90%;
+    overflow-y: auto;
+    animation: wm-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: var(--radius-m);
+    max-width: calc(100% - 40px);
+    text-align: center;
+    pointer-events: none;
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: wm-spin 0.7s linear infinite;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-soft), #fff, var(--color-soft));
+    background-size: 200% 100%;
+    animation: wm-shimmer 1.4s ease infinite;
+    border-radius: var(--radius-l);
+  }
+}
+
+/* 위로 6px 올라오며 나타남. 글자가 투명해지지 않게 투명도는 바꾸지 않음(전환 중에도 글자 대비 유지) */
+@keyframes wm-enter {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes wm-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes wm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wm-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes wm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wm-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter,
+  .sheet,
+  .sheet-dim,
+  .float,
+  .skeleton {
+    animation: none;
+  }
+}

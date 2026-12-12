@@ -52,7 +52,7 @@ group 단일 트랜잭션 (NFR-03, 패턴 정의서 6.3)
     alt 같은 신고 ID가 종료 전에 이미 저장됨 (재전송)
       svc -> etok : 수정 토큰 만들기(신고 ID)
       etok --> svc : 수정 토큰
-      svc --> rt : 기존 저장 결과(신고 ID, 수정 토큰, 모인 정도, 상태)
+      svc --> rt : 기존 저장 결과(신고 ID, 수정 토큰, 축하 인원, 종료 여부)
       rt --> gw : 200 {reportId, editToken, ...} 기존 결과 ("저장됨" 유지)
     else 새 신고
       svc --> rt : 상태 오류(FUNDING_CLOSED)
@@ -69,7 +69,7 @@ group 단일 트랜잭션 (NFR-03, 패턴 정의서 6.3)
       svc -> uow : 되돌림
       svc -> etok : 수정 토큰 만들기(신고 ID)
       etok --> svc : 수정 토큰 (첫 응답과 같은 값)
-      svc --> rt : 기존 저장 결과(신고 ID, 수정 토큰, 모인 정도, 상태)
+      svc --> rt : 기존 저장 결과(신고 ID, 수정 토큰, 축하 인원, 종료 여부)
       rt --> gw : 200 {reportId, editToken, ...} 기존 결과 (합계 두 번 더하지 않음)
     else 새 신고
       svc -> dom : 신고 검증(별명 필수, 1원 이상 · 공통 상한 이하(목표 금액 기준 아님, ADR-017),\n친구 신고 수 < 인원 상한)
@@ -106,16 +106,12 @@ group 단일 트랜잭션 (NFR-03, 패턴 정의서 6.3)
         else 커밋 성공
           svc -> etok : 수정 토큰 만들기(신고 ID)
           etok --> svc : 수정 토큰
-          svc -> prepo : 친구용 합계 조회(주인공 몫 + 친구 신고 처음 신고 금액 합, 확인 안 됨 제외)
-          prepo --> svc : 합계 묶음(friend_first_total 포함)
-          svc -> dom : 친구용 모인 % 구간값(친구용 합계 - 이 신고의 처음 금액, 20 단위 내림,\n100은 목표 도달 종료 때만, ADR-017 #4)
-          note right of dom
-            본인 신고를 빼고 셈 → 신고 직후 %는 신고 전과 같음
-            (가디언 재리뷰: 본인 행동으로 %가 움직이면 목표 역산 단서가 됨)
+          note right of svc
+            응답에 모인 %는 넣지 않음 (FR-27 미승인, review D6 · D7 담당자 결정 2026-12-11)
+            목표 도달 여부는 closed로만 알림
           end note
-          dom --> svc : 구간값
-          svc --> rt : 신고 결과(신고 ID, 수정 토큰, 모인 % 구간값,\n축하 인원, 종료 여부)
-          rt --> gw : 201 {reportId, editToken, progressPercent(20 단위, 본인 제외),\ncheerCount, closed} (Cache-Control: no-store)
+          svc --> rt : 신고 결과(신고 ID, 수정 토큰, 축하 인원, 종료 여부)
+          rt --> gw : 201 {reportId, editToken, cheerCount, closed} (Cache-Control: no-store)
         end
       end
     end

@@ -1,0 +1,6 @@
+{
+  "photoKey": "str",
+  "url": "str",
+  "width": "int",
+  "height": "int"
+}

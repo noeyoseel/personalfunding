@@ -1,0 +1,10 @@
+{
+  "receiptConfirmedAt": "str",
+  "receiverDeleted": "bool",
+  "rules": {
+    "shortfallRule": "str",
+    "surplusRule": "str",
+    "appliedRule": "str"
+  },
+  "surveyLinkCode": null
+}

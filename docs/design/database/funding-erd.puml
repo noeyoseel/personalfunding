@@ -143,7 +143,7 @@ note bottom of report_correction
   <b>Indexes:</b>
   • idx_report_correction_report (report_id, recorded_at)
   <b>Check:</b> kind IN (FRIEND_EDIT, AMOUNT_FIX,
-    UNCONFIRMED, MANUAL_ADD)
+    UNCONFIRMED, RESTORE, MANUAL_ADD)
 end note
 
 note bottom of receiver

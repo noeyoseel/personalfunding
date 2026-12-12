@@ -1,0 +1,8 @@
+{
+  "accessToken": "str",
+  "tokenType": "str",
+  "expiresIn": "int",
+  "nickname": "str",
+  "nextRoute": "str",
+  "fundingId": "str"
+}

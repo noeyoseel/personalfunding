@@ -1,0 +1,11 @@
+{
+  "reportId": "str",
+  "kind": "str",
+  "totalReported": "int",
+  "progressPercent": "int",
+  "rules": {
+    "shortfallRule": "str",
+    "surplusRule": "str",
+    "appliedRule": "str"
+  }
+}

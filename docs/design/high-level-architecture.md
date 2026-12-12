@@ -1324,7 +1324,7 @@ flowchart LR
 | 유저스토리 | `docs/plan/design/userstory_20261209.md` |
 | UI/UX 설계서 | `docs/plan/design/uiux/uiux_20261209.md` |
 | 브랜딩 (색 · 글꼴 · 로고, 팀 확정) | `docs/plan/design/uiux/branding/moodboard-final_20261211.html`, `branding/wishmoa-logoA*_20261211.svg` |
-| 프로토타입 (시연용, 팀 확정) | `docs/plan/design/uiux/branding/prototype-v0.2/` (공개 주소 https://wishmoa.netlify.app/prototype/) |
+| 프로토타입 (시연용, 팀 확정) | `docs/plan/design/uiux/prototype-final/` (개발 기준, 공개 주소 https://wishmoa.netlify.app/prototype/) |
 
 ### 16.4 리뷰 요청 (멀티 리뷰 담당)
 
@@ -1357,4 +1357,4 @@ flowchart LR
 | v0.1 | 2026-12-11 | 아키 | 초기 작성 (멀티 리뷰 전). 9장은 AI 서비스 설계서 반영, ADR-016 반영 완료 | - |
 | v0.2 | 2026-12-11 | 아키 | 멀티 리뷰 반영(높음 11 · 중간 · 낮음). 실행 방식 · 시험 계층, `/i/*` 규칙, 노드 3대 비용 재계산, Terraform, 주기 작업 경보, 12.4 시험 기준, ADR-017 ~ 019 | 재리뷰 대기 |
 | v0.3 | 2026-12-11 | 아키 | 가디언 재리뷰 조건 반영: ADR-017 #4(친구용 % 처음 신고 금액 · 본인 제외 · 20 단위), 13.2.5 효과 문장 정정 · 대안 비교, 12.4.4 판정 용어 · 시험 케이스 4개 · 시뮬레이션 결과 | 가디언 재확인 대기 |
-| v0.3.1 | 2026-12-11 | 클로니 | wishmoa 브랜딩 확정 반영: 스타일 출처를 무드보드 최종안으로, 참고 문서의 프로토타입 경로를 prototype-v0.2로 변경 (설계 내용 변경 없음) | - |
+| v0.3.1 | 2026-12-11 | 클로니 | wishmoa 브랜딩 확정 반영: 스타일 출처를 무드보드 최종안으로, 참고 문서의 프로토타입 경로를 prototype-final(v0.2, 개발 기준)로 변경 (설계 내용 변경 없음) | - |

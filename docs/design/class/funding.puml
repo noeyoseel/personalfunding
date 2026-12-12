@@ -94,6 +94,7 @@ package "funding.app.domain" {
             FRIEND_EDIT
             AMOUNT_FIX
             UNCONFIRMED
+            RESTORE
             MANUAL_ADD
         }
 
@@ -161,9 +162,7 @@ package "funding.app.domain" {
             + owner_share: int
             + manual_total: int
             + friend_count: int
-            + friend_first_total: int
             + total(): int
-            + friend_view_total(exclude: Report | None): int
         }
 
         class Receiver <<dataclass>> {
@@ -237,7 +236,6 @@ package "funding.app.domain" {
 
         class InvitationView <<dataclass>> {
             + display_status: FundingStatus
-            + progress_percent: int
             + recommended_amounts: list[int]
             + applied_rule: AppliedRule | None
         }
@@ -285,8 +283,8 @@ package "funding.app.domain" {
         + check_ready_to_open(funding: Funding, receiver_exists: bool, rule_acknowledged: bool, now: datetime, limits: PolicyLimits): None
         + decide_grade(target_amount: int): FundingGrade
         + effective_status(funding: Funding, now: datetime): FundingStatus
+        + history_closed_at(funding: Funding, now: datetime): datetime | None
         + progress_percent(total: int, target: int, cap_at_100: bool): int
-        + friend_progress_step(friend_view_total: int, target: int, status: FundingStatus): int
         + decide_applied_rule(funding: Funding): AppliedRule | None
         + correction_until(funding: Funding, limits: PolicyLimits): datetime | None
         + is_correctable(funding: Funding, now: datetime, limits: PolicyLimits): bool
@@ -312,7 +310,7 @@ package "funding.app.domain" {
         + validate_amount_range(amount: int, limits: PolicyLimits): None
         + check_amount(amount: int, funding: Funding, recent_check_count: int, limits: PolicyLimits): AmountCheck
         + recommend_amounts(funding: Funding): list[int]
-        + build_invitation_view(funding: Funding, friend_view_total: int, now: datetime): InvitationView
+        + build_invitation_view(funding: Funding, now: datetime): InvitationView
         + validate_owner_share(amount: int, target: int): None
         + check_correctable(funding: Funding, now: datetime, limits: PolicyLimits): None
         + validate_correction(kind: CorrectionKind, amount: int | None, target: int): None
@@ -321,6 +319,7 @@ package "funding.app.domain" {
 
     class receiver_rules <<module>> {
         + BANK_NAMES: dict[str, str]
+        + ALLOWED_TRANSFER_LINK_HOSTS: tuple[str, ...] = ("qr.kakaopay.com",)
         + validate_receiver(secret: ReceiverSecret, owner_confirmed: bool | None): ReceiverSecret
         + mask(secret: ReceiverSecret): str
         + check_revealable(funding: Funding, receiver: Receiver | None, now: datetime): None
@@ -530,7 +529,8 @@ package "funding.app.application" {
         }
 
         class CorrectionCreateRequest <<pydantic>> {
-            + type: Literal["AMOUNT_FIX", "UNCONFIRMED"]
+            ' RESTORE: amount 없음(있으면 422), UNCONFIRMED 신고만 ACTIVE로 되돌림, ACTIVE면 멱등 200
+            + type: Literal["AMOUNT_FIX", "UNCONFIRMED", "RESTORE"]
             + amount: int | None
         }
 
@@ -571,7 +571,6 @@ package "funding.app.application" {
             + status: InvitationStatus
             + owner_nickname: str
             + gift: InvitationGift
-            + progress_percent: int
             + cheer_count: int
             + rules: RulesSummary
             + deadline_at: datetime
@@ -607,7 +606,6 @@ package "funding.app.application" {
         class ReportCreateResponse <<pydantic>> {
             + report_id: str
             + edit_token: str
-            + progress_percent: int
             + cheer_count: int
             + closed: bool
         }
@@ -626,12 +624,24 @@ package "funding.app.application" {
 
         class ReportUpdateResponse <<pydantic>> {
             + report_id: str
-            + progress_percent: int
             + closed: bool
         }
 
         class InvitationEventRequest <<pydantic>> {
             + event: Literal["ABUSE_CONTACT_OPENED"]
+        }
+
+        class MyFundingItem <<pydantic>> {
+            + funding_id: str
+            + status: FundingStatus
+            + gift_name: str | None
+            + deadline_at: datetime | None
+            + closed_at: datetime | None
+            + receipt_confirmed_at: datetime | None
+        }
+
+        class MyFundingListResponse <<pydantic>> {
+            + items: list[MyFundingItem]
         }
 
         class ActiveFundingResponse <<pydantic>> {
@@ -714,6 +724,7 @@ package "funding.app.application" {
             {abstract} + find_by_invite_token(invite_token: str, for_update: bool): Funding | None
             {abstract} + find_owner_stats(member_id: str): OwnerFundingStats
             {abstract} + find_latest_by_member(member_id: str): Funding | None
+            {abstract} + find_history_by_member(member_id: str): list[Funding]
             {abstract} + find_all_by_member_for_update(member_id: str): list[Funding]
             {abstract} + find_by_photo_keys(photo_keys: list[str]): list[Funding]
             {abstract} + find_by_ids(funding_ids: list[str]): list[Funding]
@@ -818,6 +829,7 @@ package "funding.app.application" {
             + <<create>> FundingQueryService(fundings: FundingRepositoryPort, reports: ReportRepositoryPort, receivers: ReceiverRepositoryPort, policy: PolicyConfigPort, clock: ClockPort)
             + get_owner_funding(member_id: str, funding_id: str): FundingOwnerResponse
             + get_active_funding(member_id: str): ActiveFundingResponse
+            + list_my_fundings(member_id: str): MyFundingListResponse
             + get_public_summary_by_invite_token(invite_token: str): PublicSummaryResponse
             + get_public_summary_by_funding_id(funding_id: str): PublicSummaryResponse
             + get_photo_key_status(request: PhotoKeyStatusRequest): PhotoKeyStatusResponse
@@ -832,7 +844,7 @@ package "funding.app.application" {
             - clock: ClockPort
             - activity_log: ActivityLogPort
             + <<create>> InvitationService(fundings: FundingRepositoryPort, reports: ReportRepositoryPort, edit_tokens: EditTokenPort, policy: PolicyConfigPort, clock: ClockPort, activity_log: ActivityLogPort)
-            + get_summary(invite_token: str, report_id: str | None, edit_token: str | None): InvitationSummaryResponse
+            + get_summary(invite_token: str): InvitationSummaryResponse
             + check_amount(invite_token: str, request: AmountCheckRequest): AmountCheckResponse
             + record_event(invite_token: str, request: InvitationEventRequest): None
             - _load_visible(invite_token: str): Funding
@@ -967,6 +979,7 @@ package "funding.app.infrastructure" {
         + find_by_invite_token(invite_token: str, for_update: bool): Funding | None
         + find_owner_stats(member_id: str): OwnerFundingStats
         + find_latest_by_member(member_id: str): Funding | None
+        + find_history_by_member(member_id: str): list[Funding]
         + find_all_by_member_for_update(member_id: str): list[Funding]
         + find_by_photo_keys(photo_keys: list[str]): list[Funding]
         + find_by_ids(funding_ids: list[str]): list[Funding]
@@ -1081,6 +1094,7 @@ package "funding.app.presentation" {
     }
 
     class FundingRouter <<module>> {
+        + list_my_fundings(member_id: str): MyFundingListResponse
         + create_funding(request: FundingCreateRequest, response: Response, member_id: str): FundingCreateResponse
         + get_owner_funding(funding_id: str, member_id: str): FundingOwnerResponse
         + update_gift(funding_id: str, request: GiftUpdateRequest, member_id: str): GiftResponse
@@ -1098,7 +1112,7 @@ package "funding.app.presentation" {
     }
 
     class InvitationRouter <<module>> {
-        + get_invitation_summary(invite_token: str, response: Response, x_report_id: str | None, x_edit_token: str | None): InvitationSummaryResponse
+        + get_invitation_summary(invite_token: str, response: Response): InvitationSummaryResponse
         + check_contribution_amount(invite_token: str, request: AmountCheckRequest, response: Response): AmountCheckResponse
         + get_invitation_receiver(invite_token: str, response: Response): InvitationReceiverResponse
         + create_report(invite_token: str, request: ReportCreateRequest, response: Response): ReportCreateResponse
@@ -1196,6 +1210,7 @@ InvitationSummaryResponse --|> CamelModel
 FundingOwnerResponse *-- OwnerGift
 FundingOwnerResponse *-- RulesSummary
 FundingOwnerResponse *-- ReceiverSummaryResponse
+MyFundingListResponse *-- "0..*" MyFundingItem
 FundingReportListResponse *-- "0..*" ReportItem
 FundingReportListResponse *-- RulesSummary
 CorrectionResponse *-- ReportItem
@@ -1377,12 +1392,8 @@ note bottom of funding_rules
   - check_ready_to_open: 다섯 항목 누락 MISSING_ITEMS(missing_fields),
     기준 확인 안 함 RULE_ACK_REQUIRED, 이미 열림은 멱등(서비스가 기존 결과 반환)
   - decide_grade: 일반 5만 이상 15만 미만, 고액 15만 ~ 30만, 프리미엄 30만 초과 100만 이하
-  - progress_percent: 합계 ÷ 목표 × 100(내림). 주인공용
-  - friend_progress_step (ADR-017 #4 목표 금액 역산 방지, 가디언 재리뷰 보완): 친구용 응답 전부(초대 요약 · 신고 · 수정)에 사용.
-    입력은 실제 합계가 아니라 ReportTotals.friend_view_total(exclude) — 주인공 몫 + 친구 신고(UNCONFIRMED 제외)의
-    first_amount 합, exclude가 있으면 그 신고의 first_amount를 뺌. 수정 금액은 반영 안 함(본인 수정으로 % 불변).
-    친구용 합계 ÷ 목표 × 100을 20 단위로 내림(0 · 20 · 40 · 60 · 80), 100은 CLOSED_GOAL일 때만.
-    exclude: 신고 · 수정 응답 = 그 신고, 초대 요약 = 헤더 신고 ID + 수정 토큰이 맞을 때만(틀려도 오류 없이 None)
+  - progress_percent: 합계 ÷ 목표 × 100(내림). 주인공용만. 친구용 응답(초대 요약 · 신고 · 수정)에는 %가 없음
+    (2026-12-11, 아키, FR-27 미승인에 따른 친구용 % 제거(review D6 · D7, 담당자 결정). friend_progress_step 삭제)
   - decide_applied_rule: 종료 후 합계 < 목표 SHORTFALL, > 목표 SURPLUS, 같음 EXACT
   - is_correctable: 종료 + 종료 뒤 7일 안 + "다 받았어요" 전
   - decide_next_route: OPEN → FUNDING_HOME, 정정 가능 종료 → CLOSED_CORRECTION,
@@ -1417,8 +1428,13 @@ end note
 
 note bottom of receiver_rules
   수취정보 도메인 규칙 (UFR-RECV-010 ~ 030, UFR-JOIN-050)
-  - validate_receiver: TRANSFER_LINK는 허용 송금 앱 링크 + owner_confirmed(SELF_CHECK_REQUIRED),
-    INVALID_LINK / BANK_ACCOUNT는 은행 코드 · 숫자 계좌 · 예금주(INVALID_ACCOUNT)
+  - validate_receiver: TRANSFER_LINK는 아래 순서로 검사함
+    1) 형식: 공백 없음 · 2048자 이하 · https · 호스트 있음 (INVALID_LINK)
+    2) 허용 호스트: 소문자로 바꾼 호스트가 ALLOWED_TRANSFER_LINK_HOSTS 중 하나와 정확히 같음
+       (끝 일치 · 하위 도메인 허용 없음, toss.me 포함 그 밖은 UNSUPPORTED_LINK_HOST) [D-12, 2026-12-12]
+       사용자 정보(a@) · 포트(:8443 등)가 붙어 있어도 UNSUPPORTED_LINK_HOST
+    3) owner_confirmed = true (SELF_CHECK_REQUIRED)
+    BANK_ACCOUNT는 은행 코드 · 숫자 계좌 · 예금주(INVALID_ACCOUNT)
   - mask: 링크 "연결됨", 계좌 끝 4자리
   - check_revealable: OPEN + 마감 전 + 받을 곳 VISIBLE일 때만, 아니면 FUNDING_CLOSED
   - pick_reveal_value: 링크가 있으면 링크, 없으면 계좌 (평문 1개만)
@@ -1442,7 +1458,7 @@ note right of FundingError
   409 ACTIVE_FUNDING_EXISTS · YEARLY_LIMIT · FUNDING_ALREADY_OPEN · FUNDING_CLOSED ·
       FUNDING_NOT_CLOSED · FUNDING_NOT_OPEN · FUNDING_NOT_PAUSED · DEADLINE_PASSED ·
       CORRECTION_CLOSED · PARTICIPANT_LIMIT /
-  422 VALIDATION_FAILED 외 업무 검증 코드 / 503 SAVE_FAILED
+  422 VALIDATION_FAILED 외 업무 검증 코드(UNSUPPORTED_LINK_HOST 포함, D-12) / 503 SAVE_FAILED
   429 TOO_MANY_REQUESTS는 Gateway 응답(서비스 미사용)
 end note
 
@@ -1471,6 +1487,7 @@ note right of FundingRepositoryPort
   - create_draft: 상태 DRAFT 1건 생성 후 반환. 부수효과: 1건 추가
   - find_owner_stats: 회원의 진행 중 건수 · 마지막 생일 펀딩 개설 시각 · 작성 중 초안
   - find_latest_by_member: 회원의 최근 펀딩(DRAFT · OPEN · CLOSED_* · PAUSED), 없으면 None
+  - find_history_by_member: 회원의 펀딩 중 DRAFT · PURGED 제외, created_at 내림차순, 잠금 없음(D-09 내 펀딩 기록)
   - find_all_by_member_for_update: 회원의 모든 상태 펀딩, 행 잠금
   - save: 펀딩 전체 필드 갱신(선물 · 목표 · 기준 · 마감 · 상태 · 합계)
     예외: 회원별 진행 중 1건 유일 제약 위반 → FundingError(ACTIVE_FUNDING_EXISTS, 409)
@@ -1493,8 +1510,8 @@ note right of ReportRepositoryPort
   - upsert_owner_share: OWNER_SHARE 항목 저장 또는 금액 교체(펀딩당 1건)
   - list_by_funding: 모든 종류 신고(정정 화면). 주인공 전용 응답에만 씀
   - list_cheerer_nicknames: FRIEND · ACTIVE 신고의 별명만
-  - aggregate: 종류별 합계 · 친구 신고 수 · 친구 신고 first_amount 합(friend_first_total)(UNCONFIRMED 제외)
-  - Report.first_amount: 신고 저장 때 amount와 같은 값으로 넣고 바꾸지 않음(수정 · 정정 모두, ADR-017 #4)
+  - aggregate: 종류별 합계 · 친구 신고 수(UNCONFIRMED 제외)
+  - Report.first_amount: 신고 저장 때 amount와 같은 값으로 넣고 바꾸지 않음(DDL 0001 유지, 친구용 % 계산에는 쓰지 않음)
   - delete_by_funding_ids: 신고 · 정정 이력 삭제, 처리 건수 반환
 end note
 
@@ -1569,11 +1586,9 @@ note left of ParticipationService
   1. 펀딩 행 잠금 조회 → 같은 신고 ID 있으면 같은 결과(200, created=False)
   2. check_reportable · validate_report → 신고 저장 → 합계 · 친구 신고 수 갱신
   3. 목표 도달이면 CLOSED_GOAL + 받을 곳 숨김(종료 + 7일)
-  4. 측정 기록 → 커밋 → 수정 토큰 발급(201, created=True).
-     응답 %는 friend_progress_step(friend_view_total(exclude=이 신고)) → 신고 전과 같은 값(ADR-017 #4)
+  4. 측정 기록 → 커밋 → 수정 토큰 발급(201, created=True). 응답에 %는 없음(review D6)
   update_my_report: 수정 토큰 확인 → is_editable → check_edit_count → validate_amount_range →
-    edit_count + 1 · 합계 다시 계산(first_amount는 그대로) → 목표 도달 시 종료 →
-    friend_progress_step(friend_view_total(exclude=이 신고))
+    edit_count + 1 · 합계 다시 계산(first_amount는 그대로) → 목표 도달 시 종료 → {report_id, closed}
 end note
 
 note left of FundingService

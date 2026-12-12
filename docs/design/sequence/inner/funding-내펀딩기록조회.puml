@@ -1,0 +1,51 @@
+@startuml
+!theme mono
+
+title funding - 내 펀딩 기록 조회 (내부 시퀀스)\nD-09(2026-12-12) · UFR-MEM-020 · UFR-SHAR-050
+
+participant "API Gateway(E)" as gw
+participant "FundingRouter\n(presentation)" as rt
+participant "FundingQueryService\n(application)" as svc
+participant "funding 도메인 규칙\n(domain)" as dom
+participant "ClockPort\n(SystemClock)" as clk
+participant "FundingRepositoryPort\n(SqlFundingRepository)" as frepo
+database "관계형 DB\nfunding 스키마(E)" as db
+
+note over gw, db
+  받음 확인을 마친 주인공은 다시 로그인하면 fundingId가 null이라
+  지난 펀딩(마무리 · 고마움 카드)으로 갈 길이 없었음 (verify-po-2 M-04)
+  주인공 화면 머리의 메뉴 -> "내 펀딩 기록"이 이 API를 부름
+  금액 · 받을 곳 · 초대 주소는 담지 않음. 측정 기록 · 응답 로그 없음
+end note
+
+gw -> rt : GET /api/v1/fundings\n(X-Member-Id: 회원 ID)
+activate rt
+alt 회원 ID 헤더 없음 또는 UUID 아님
+  rt --> gw : 401 {code: UNAUTHORIZED}
+else 회원 ID 확인
+  rt -> svc : 내 펀딩 기록 조회(회원 ID)
+  activate svc
+  svc -> clk : 현재 시각(UTC)
+  clk --> svc : 현재 시각
+  svc -> frepo : 회원 펀딩 기록 조회(회원 ID)
+  activate frepo
+  frepo -> db : 회원 ID 기준, 작성 중 · 정리됨 제외,\n만든 시각 내림차순 (색인 idx_funding_member_created, 잠금 없음)
+  db --> frepo : 펀딩 0건 이상
+  frepo --> svc : 펀딩 목록
+  deactivate frepo
+  loop 펀딩마다
+    svc -> dom : 화면 기준 상태 · 끝난 시각 계산
+    note right of dom
+      effective_status: 진행 중인데 마감 시각이 지났으면 CLOSED_DEADLINE
+      history_closed_at: 위 경우 종료 시각이 비어 있으면 마감 시각,
+      그 밖은 저장된 종료 시각(진행 중 · 멈춤은 null)
+    end note
+    dom --> svc : 상태, 끝난 시각
+  end
+  svc --> rt : 목록(펀딩 ID, 상태, 선물 이름, 마감 시각,\n끝난 시각, 받음 확인 시각)
+  deactivate svc
+  rt --> gw : 200 {items: [...]} (0건이면 items: [])\nCache-Control: no-store
+end
+deactivate rt
+
+@enduml
