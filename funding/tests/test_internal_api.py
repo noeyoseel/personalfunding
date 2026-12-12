@@ -314,7 +314,7 @@ def test_purge_receivers_deletes_due_ones(world: World):
 
 
 def test_purge_expired_clears_personal_values(world: World):
-    """계약: 보관기한정리#2. 보관 기간이 지난 종료 펀딩은 신고 삭제 · PURGED 처리(개인 식별 값 비움)하고 건수를 돌려줌."""
+    """계약: 보관기한정리#2. 보관 기간이 지난 종료 펀딩은 PURGED 처리(개인 식별 값 · 신고 별명 비움)하고 건수를 돌려줌."""
     old = world.seed_funding(status=FundingStatus.CLOSED_GOAL, closed_at=NOW - timedelta(days=366))
     world.seed_receiver(old.funding_id)
     world.seed_report(old.funding_id, 10000, "민수")
@@ -322,11 +322,13 @@ def test_purge_expired_clears_personal_values(world: World):
         status=FundingStatus.CLOSED_GOAL, closed_at=NOW - timedelta(days=10), owner_member_id=OTHER
     )
     response = world.client.post(f"{BASE}/jobs/purge-expired", headers=world.internal())
-    assert response.status_code == 200 and response.json() == {"purgedCount": 1}
+    assert response.status_code == 200 and response.json() == {"purgedCount": 1, "deletedDraftCount": 0}
     purged = world.store.fundings[old.funding_id]
     assert purged.status is FundingStatus.PURGED and purged.owner_member_id is None and purged.owner_nickname is None
-    assert purged.invite_token is None and purged.gift.shop_url is None and purged.gift.photo_key == "k7Qm2xLp9RtV4bNc8sWe1a"
-    assert world.store.reports == {} and old.funding_id not in world.store.receivers
+    assert purged.invite_token is None and purged.gift.shop_url is None and purged.gift.photo_key is None  # D-14 G3
+    assert [(r.nickname, r.amount) for r in world.store.reports.values()] == [(None, 10000)]  # D-14: 별명만 지움
+    assert old.funding_id not in world.store.receivers
     assert world.store.fundings[recent.funding_id].status is FundingStatus.CLOSED_GOAL
-    assert world.client.post(f"{BASE}/jobs/purge-expired", headers=world.internal()).json() == {"purgedCount": 0}
+    again = world.client.post(f"{BASE}/jobs/purge-expired", headers=world.internal()).json()
+    assert again == {"purgedCount": 0, "deletedDraftCount": 0}
     _error(world.client.get(f"/api/v1/fundings/{old.funding_id}", headers=world.owner()), 404, "FUNDING_NOT_FOUND")

@@ -75,6 +75,7 @@ class PolicyDefaultSettings(BaseSettings):
     correction_days: int = 7  # 종료 뒤 정정 기간
     receiver_delete_days: int = 7  # 종료 · 멈춤 뒤 받을 곳 삭제 기한
     report_retention_days: int = 365  # 종료 뒤 신고 보관 기간(확정 필요)
+    draft_retention_days: int = 30  # 작성 중 펀딩을 마지막 수정 뒤 통째로 지우기까지의 일수(D-14 G1)
 
 
 class DatabasePoolSettings(BaseSettings):

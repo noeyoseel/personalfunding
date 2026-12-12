@@ -6,6 +6,14 @@ from app.application.ports import ReportRepositoryPort
 from app.domain.model import CorrectionRecord, Report, ReportKind, ReportStatus, ReportTotals
 from app.infrastructure.sql_unit_of_work import current_connection, translate_db_errors
 
+_STATS_TIME_ZONE = "Asia/Seoul"  # funding_rules.KST(UTC+9 고정)와 같은 시간대. 1988년 뒤 서머타임 없음
+
+
+def _month_floor(column: str) -> str:
+    """칸 값을 한국 시간 그 달 1일 0시로 낮추는 SQL 식(NULL은 NULL)."""
+    return f"(date_trunc('month', {column} AT TIME ZONE '{_STATS_TIME_ZONE}') AT TIME ZONE '{_STATS_TIME_ZONE}')"
+
+
 _COLUMNS = (
     "report_id, funding_id, nickname, amount, original_amount, kind, status, reported_at, corrected_at, "
     "edit_count, first_amount"
@@ -143,9 +151,22 @@ class SqlReportRepository(ReportRepositoryPort):
         return int(row["n"])
 
     @translate_db_errors
-    def delete_by_funding(self, funding_id: str) -> None:
-        """펀딩의 신고를 삭제함(정정 이력은 연쇄 삭제)."""
-        current_connection().execute("DELETE FROM report WHERE funding_id = %s::uuid", (funding_id,))
+    def anonymize_by_funding_ids(self, funding_ids: list[str]) -> None:
+        """정정 이력을 지우고 신고의 별명을 비움. 시각은 funding_rules.month_floor와 같은 한국 시간 그 달 1일로 낮춤."""
+        if not funding_ids:
+            return
+        connection = current_connection()
+        connection.execute(
+            "DELETE FROM report_correction WHERE report_id IN "
+            "(SELECT report_id FROM report WHERE funding_id = ANY(%s::uuid[]))",
+            (funding_ids,),
+        )
+        connection.execute(
+            "UPDATE report SET nickname = NULL, "
+            f"reported_at = {_month_floor('reported_at')}, corrected_at = {_month_floor('corrected_at')} "
+            "WHERE funding_id = ANY(%s::uuid[])",
+            (funding_ids,),
+        )
 
     @translate_db_errors
     def add_correction(self, record: CorrectionRecord) -> None:

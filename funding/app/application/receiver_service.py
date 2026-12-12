@@ -1,6 +1,7 @@
 """받을 곳 유스케이스: 주인공의 저장(암호화)과 친구에게 보여 주기(복호화). 평문은 응답과 기록에 남기지 않음."""
 
 import json
+from dataclasses import replace
 
 from app.application.models import (
     EventName,
@@ -85,6 +86,8 @@ class ReceiverService:
                 request.owner_confirmed,
             )
             masked = receiver_rules.mask(secret)
+            now = self._clock.now()
+            self._fundings.save(replace(funding, updated_at=now))  # 작성 중 마지막 수정 시각(D-14 G1)
             self._receivers.upsert(
                 Receiver(
                     funding_id=funding_id,
@@ -97,7 +100,7 @@ class ReceiverService:
             )
             self._activity.record(
                 log_entry(
-                    self._clock.now(),
+                    now,
                     EventName.RECEIVER_SAVED,
                     funding_id,
                     step="receiver",

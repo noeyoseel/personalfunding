@@ -288,7 +288,7 @@ note as RouterApiMapping
   resume_funding: POST /internal/v1/fundings/{fundingId}/resume 잘못 멈춘 펀딩 되돌리기
   close_expired_fundings: POST /internal/v1/fundings/jobs/close-expired 마감 시각 지난 펀딩 일괄 종료
   purge_expired_receivers: POST /internal/v1/fundings/jobs/purge-receivers 삭제 기한 지난 받을 곳 삭제
-  purge_expired_fundings: POST /internal/v1/fundings/jobs/purge-expired 보관 기간 지난 펀딩 정리
+  purge_expired_fundings: POST /internal/v1/fundings/jobs/purge-expired 보관 기간 지난 종료 · 멈춤 펀딩 정리 + 30일 지난 작성 중 삭제 (D-14)
 end note
 
 note as PortSummary

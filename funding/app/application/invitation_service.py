@@ -59,6 +59,7 @@ class InvitationService:
             self._activity.record(log_entry(now, EventName.INVITATION_VIEWED, funding.funding_id, step="invitation"))
         view = participation_rules.build_invitation_view(funding, now)
         assert funding.gift is not None and funding.deadline_at is not None and funding.owner_nickname is not None
+        assert funding.gift.name is not None  # 친구에게 보이는 펀딩은 연 펀딩이라 이름이 있음(PURGED만 비어 있음)
         return InvitationSummaryResponse(
             status=view.display_status.value,  # type: ignore[arg-type]  # 친구에게 보이는 3개 상태만 옴
             owner_nickname=funding.owner_nickname,

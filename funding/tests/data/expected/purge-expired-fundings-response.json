@@ -1,3 +1,4 @@
 {
-  "purgedCount": "int"
+  "purgedCount": "int",
+  "deletedDraftCount": "int"
 }

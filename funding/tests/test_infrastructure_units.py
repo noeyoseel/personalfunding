@@ -170,6 +170,13 @@ def test_policy_reads_seeded_values_applies_defaults_and_caches():
     assert policy.get_limits().participant_limit == 30 and ssm.reads == 2
 
 
+def test_policy_draft_retention_days_defaults_to_30_and_can_be_overridden():
+    """D-14 G1: 작성 중 보관 기간(draft_retention_days)은 설정 저장소 값, 없으면 대체값 30일."""
+    assert _policy(FakeSsm(SEEDED), [0.0]).get_limits().draft_retention_days == 30
+    overridden = _policy(FakeSsm({**SEEDED, "draft_retention_days": "14"}), [0.0]).get_limits()
+    assert overridden.draft_retention_days == 14
+
+
 def test_policy_failure_uses_last_cache_or_raises():
     """읽기 실패: 이전 캐시가 있으면 그것을 쓰고, 처음부터 실패하면 StorageError. 필수 키가 없어도 StorageError."""
     ssm, clock = FakeSsm(SEEDED), [0.0]

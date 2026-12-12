@@ -837,6 +837,7 @@ graph LR
 | D-11 | 문의 · 처리방침 · 임시 주소(verify M-02) | 가) 빈 값 · 임시 주소 숨김 + 로그인 동의 한 줄 / 나) 임시 주소 유지 | 확정: 가) (2026-12-12 담당자) | SiteLinks · LoginPage, 실제 주소는 D-07대로 담당자 제공 |  
 | D-12 | 받을 곳 송금 링크 허용 호스트(verify M-03) | 가) `qr.kakaopay.com`만 허용 · 그 밖 422 / 나) 형식만 검사(현행) | 확정: 가) (2026-12-12 담당자) | funding-api 422 `UNSUPPORTED_LINK_HOST`, ReceiverStepPage |
 | D-13 | 제품 검증 2회차 화면 결정 4건(verify-sp-4 4장) | 가) 탈퇴 창 "아니요" 44px 테두리 단추 · 키 없을 때 공유 단추 "링크 복사해서 카톡(단톡방)에 보내기" · 기록 상태 글자 짧게 통일 · 마무리 문구 "받을 곳 정보(계좌번호, 송금 링크)" / 나) 그대로 | 확정: 가) (2026-12-12 담당자) | WithdrawSheet, share.ts, HistoryPage, ClosedPage · MyFundingPage |
+| D-14 | 개인정보 보관 공백(G1 ~ G3, 약관처리방침_근거 5장) | 가) 권장안: 작성 중 펀딩은 마지막 수정 + 30일(설정) 뒤 통째 삭제 · 멈춘 펀딩도 마감 · 멈춘 시각 중 늦은 때 + 보관 기간(365일, 확정 전) 뒤 정리 · 정리 때 생일 · 선물 이름 · 친구 별명 삭제, 금액 · 상태 남기고 시각은 그 달 1일(KST)로 낮춤 / 나) 현행 유지(작성 중 · 멈춤 정리 없음) | 확정: 가) (2026-12-12 담당자) | funding 정리 작업(`purge-expired` 응답 `deletedDraftCount` 추가), settings `draft_retention_days`, `funding.updated_at` · `report.nickname` NULL 허용 (Alembic 0003), 설계 funding.md 6.3 |
 
 ### 결정 항목 상세 (확정 근거)
 
@@ -869,6 +870,13 @@ graph LR
   - D-11: 빈 값 · https 아님 · 예약 도메인(example.com 등)은 "없음"으로 보고 문구째 숨김. 동의 한 줄은 주소가 없으면 글자만  
   - D-12: `receiver_rules.ALLOWED_TRANSFER_LINK_HOSTS = ("qr.kakaopay.com",)`, 검사 순서 형식 → 호스트 → 직접 확인.  
     근거: toss.me 2024-08-01 종료(인사이트 사실확인 F1 · F3)
+- **D-14** 인사이트가 약관 · 처리방침 초안 작성 중 찾은 보관 공백(`docs/legal/약관처리방침_근거_20261212.md` 5장 G1 ~ G3).  
+  2026-12-12 담당자 확정  
+  - G1: 작성 중 펀딩은 마감 · 종료가 없어 받을 곳 암호문이 탈퇴 전까지 남았음 → `updated_at` + 30일 뒤 행째 삭제(CASCADE)  
+  - G2: 멈춘 펀딩은 마감 작업(OPEN만) · 정리 작업(CLOSED만) 모두 대상 밖이었음 → 기준 시각 `GREATEST(deadline_at, paused_at)`  
+  - G3: 정리 뒤 생일 · 선물 이름이 남아 다른 정보와 합치면 사람을 알아볼 수 있었음 → 칸별 처리는 `funding.md` 6.3.  
+    정정 이력은 행 삭제, 신고는 별명만 NULL(금액 유지). 앱 계정에 `report_correction` DELETE 권한 추가  
+  - 남은 질문: G4 이용 기록 기한, G5 보관 기간 365일 확정, G6 멈춤 + 7일 받을 곳 삭제(되돌리기와 충돌)
 
 - 참고(이 계획의 결정 대상 아님): review D1(EKS/ECS 예산)은 배포 단계. PRD 승인 대기(만 14세 · 시범 운영 한도 등)는  
   정책 설정값으로 구현해 값만 바꾸면 되도록 함. FR-27이 나중에 승인되면 C1 ~ C5 · 8.2를 되돌리는 설계 변경과 D-05를 다시 봄

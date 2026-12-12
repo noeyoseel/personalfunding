@@ -1665,8 +1665,15 @@ paths:
   /internal/v1/fundings/jobs/purge-expired:
     post:
       tags: [Operation]
-      summary: 보관 기간 지난 펀딩 정리 (주기 작업)
-      description: 펀딩 식별 항목(선물 이름 · 사진 키 · 쇼핑몰 주소 · 회원 ID)을 지우고 상태를 PURGED로 바꿈. 멱등.
+      summary: 보관 기간 지난 펀딩 정리 · 오래된 작성 중 펀딩 삭제 (주기 작업)
+      description: |
+        D-14(2026-12-12 담당자 확정) 기준. 멱등.
+        1) 작성 중(DRAFT) 펀딩은 마지막 수정(updated_at) + 작성 중 보관 기간(설정, 기본 30일)이 지나면
+           펀딩 · 받을 곳 · 신고를 통째로 삭제함(사진은 share 정리 작업이 참조 없음으로 지움).
+        2) 종료(CLOSED_*)는 closed_at, 멈춤(PAUSED)은 마감 · 멈춘 시각 중 늦은 때를 기준으로
+           보관 기간(설정, 현재 365일 · 확정 전)이 지나면 정리함. 지움: 회원 ID · 별명 · 초대 토큰 · 선물 이름 ·
+           생일 · 쇼핑몰 주소 · 사진 키 · 평소 선물값, 친구 별명, 정정 이력, 받을 곳.
+           연월로 낮춤: 펀딩 · 신고 시각(KST 그 달 1일 00:00). 남김: 금액 · 상태 · 인원 수. 상태는 PURGED.
       operationId: purgeExpiredFundings
       x-user-story: NFR-SYS-070
       x-controller: InternalRouter
@@ -3000,4 +3007,9 @@ components:
       properties:
         purgedCount:
           type: integer
+          description: PURGED로 바꾼 종료 · 멈춤 펀딩 수
+          example: 0
+        deletedDraftCount:
+          type: integer
+          description: 통째로 삭제한 작성 중 펀딩 수 (D-14 G1)
           example: 0

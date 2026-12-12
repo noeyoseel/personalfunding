@@ -39,10 +39,10 @@ loop 5분마다
         member --> scheduler : 200 {succeeded, failed, remaining}
     end
 
-    group 보관 기간 지난 신고 · 별명 정리
+    group 보관 기간 지난 신고 · 별명 정리 · 오래된 작성 중 삭제 (D-14)
         scheduler -> funding : POST /internal/v1/fundings/jobs/purge-expired
-        note right of funding : 종료 뒤 보관 기간(값은 설정, PRD 16장 22번) 지난\n신고 기록 삭제 + 펀딩 식별 항목 삭제, 상태 PURGED
-        funding --> scheduler : 200 {purgedCount}
+        note right of funding : 작성 중: 마지막 수정 + 30일(설정) 지나면 통째 삭제 (G1)\n종료 · 멈춤(마감 · 멈춘 시각 중 늦은 때) + 보관 기간(설정, 365일 확정 전) 지나면\n별명 · 선물 이름 · 생일 등 삭제, 시각은 연월로 낮춤, 금액만 남기고 PURGED (G2 · G3)
+        funding --> scheduler : 200 {purgedCount, deletedDraftCount}
     end
 
     group 사진 · 카드 정리 (서비스 간 호출 S2)

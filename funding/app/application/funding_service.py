@@ -126,6 +126,7 @@ class FundingService:
             total_reported=0,
             friend_report_count=0,
             created_at=now,
+            updated_at=now,
             opened_at=None,
             closed_at=None,
             receipt_confirmed_at=None,
@@ -148,8 +149,10 @@ class FundingService:
             funding = funding_rules.ensure_owner(self._fundings.find_for_update(funding_id), member_id)
             funding_rules.ensure_draft(funding)
             gift = funding_rules.validate_gift(Gift(request.name, request.price, request.shop_url, request.photo_key))
-            self._fundings.save(replace(funding, gift=gift))
-            self._activity.record(log_entry(self._clock.now(), EventName.GIFT_SAVED, funding_id, step="gift"))
+            now = self._clock.now()
+            self._fundings.save(replace(funding, gift=gift, updated_at=now))
+            self._activity.record(log_entry(now, EventName.GIFT_SAVED, funding_id, step="gift"))
+        assert gift.name is not None  # validate_gift는 늘 이름을 채움
         return GiftResponse(
             name=gift.name,
             price=gift.price,
@@ -201,10 +204,13 @@ class FundingService:
             funding = funding_rules.ensure_owner(self._fundings.find_for_update(funding_id), member_id)
             funding_rules.ensure_draft(funding)
             target = funding_rules.validate_target(request.target_amount, limits)
+            now = self._clock.now()
             self._fundings.save(
-                replace(funding, target_amount=target, expected_friend_count=request.expected_friend_count)
+                replace(
+                    funding, target_amount=target, expected_friend_count=request.expected_friend_count, updated_at=now
+                )
             )
-            self._activity.record(log_entry(self._clock.now(), EventName.TARGET_SAVED, funding_id, step="target"))
+            self._activity.record(log_entry(now, EventName.TARGET_SAVED, funding_id, step="target"))
         return TargetResponse(
             target_amount=target,
             expected_friend_count=request.expected_friend_count,
@@ -224,10 +230,11 @@ class FundingService:
             funding = funding_rules.ensure_owner(self._fundings.find_for_update(funding_id), member_id)
             funding_rules.ensure_draft(funding)
             rules = FundingRules(request.shortfall_rule, request.surplus_rule)
-            self._fundings.save(replace(funding, rules=rules))
+            now = self._clock.now()
+            self._fundings.save(replace(funding, rules=rules, updated_at=now))
             self._activity.record(
                 log_entry(
-                    self._clock.now(),
+                    now,
                     EventName.RULES_SAVED,
                     funding_id,
                     step="rules",
@@ -250,7 +257,9 @@ class FundingService:
             funding = funding_rules.ensure_owner(self._fundings.find_for_update(funding_id), member_id)
             funding_rules.ensure_draft(funding)
             funding_rules.validate_deadline(request.birthday, request.deadline_at, now, limits)
-            self._fundings.save(replace(funding, birthday=request.birthday, deadline_at=request.deadline_at))
+            self._fundings.save(
+                replace(funding, birthday=request.birthday, deadline_at=request.deadline_at, updated_at=now)
+            )
             self._activity.record(log_entry(now, EventName.DEADLINE_SAVED, funding_id, step="deadline"))
         return DeadlineResponse(birthday=request.birthday, deadline_at=request.deadline_at)
 
@@ -282,6 +291,7 @@ class FundingService:
                     invite_token=self._tokens.new_invite_token(),
                     grade=funding_rules.decide_grade(funding.target_amount),
                     opened_at=now,
+                    updated_at=now,
                 )
                 self._fundings.save(opened)
                 assert opened.grade is not None

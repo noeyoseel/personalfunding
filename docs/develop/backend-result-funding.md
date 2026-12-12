@@ -368,3 +368,73 @@ funding/
   422 `UNSUPPORTED_LINK_HOST`  
 - 시험: 사례 14개 추가(단위 9 · API 5). 추가 직후 6개 실패(빈 콜론 3 · 전각 해석 오류 3) → 수정 뒤 통과  
 - 실행 결과: funding `293 passed, 3 skipped, 5 deselected`. ruff 바꾼 파일 오류 0, mypy 오류 0  
+
+## 13. D-14 개인정보 보관 공백 수정 (2026-12-12, 담당자 결정 D-14 · G1 ~ G3)
+
+- 근거: `docs/legal/약관처리방침_근거_20261212.md` 5장 G1 ~ G3, 설계 반영본 `docs/design/database/funding-schema.md`(아키)  
+- G1 작성 중 펀딩: 마지막 수정 시각(`updated_at`) 뒤 `draft_retention_days`(대체값 30일)가 지나면 펀딩 행을 통째로 삭제.  
+  받을 곳 · 신고는 연쇄 삭제. `updated_at`은 만들기 · 선물 · 목표 · 기준 · 마감 · 받을 곳 저장 · 열기 때 지금으로 바꿈  
+- G2 멈춘 펀딩: 보관 기간 시작점을 `GREATEST(deadline_at, paused_at)`로 보고 `report_retention_days`가 지나면  
+  끝난 펀딩과 같이 정리(도메인 `funding_rules.retention_started_at`, SQL `find_purgeable_for_update`가 같은 규칙)  
+- G3 정리 뒤 남는 칸: 생일 · 선물 이름 · 사진 키 · 쇼핑몰 주소 · 회원 ID · 이름 · 초대 토큰 · 평소 선물값은 NULL.  
+  선물 가격 · 목표 금액 · 모인 합계 · 참여 수 · 예상 인원 · 등급 · 처리 기준은 남김. 시각 7개(created · updated ·  
+  opened · deadline · closed · receipt_confirmed · paused)는 한국 시간 그 달 1일 0시로 낮춤(`funding_rules.month_floor`).  
+  신고는 별명만 NULL, 금액은 남기고 신고 · 정정 시각도 그 달 1일로 낮춤. 정정 이력은 삭제  
+- 주기 작업: 같은 `POST /internal/v1/fundings/jobs/purge-expired` 안에서 ① 작성 중 삭제 ② 종료 · 멈춤 정리를  
+  각각 배치 크기 단위 트랜잭션으로 실행. 응답에 `deletedDraftCount` 추가(`purgedCount` 유지).  
+  측정 기록 `DRAFTS_EXPIRED_DELETED`는 펀딩 ID 없이 배치별 건수만 남김  
+- 사진 삭제 연결(확인 결과): share 사진 정리(`PhotoCleanupService` → `cleanup_rules.select_targets`)는 5분마다 사진 키를  
+  funding `photo-key-status`로 묻고 `referenced=False` + 유예 시간 지난 선물 사진을 지움. 작성 중 펀딩이 삭제되면 행이 없어,  
+  정리된 펀딩은 PURGED + 사진 키 NULL이라 둘 다 `referenced=False`가 됨 → share 코드 수정 없이 지워짐.  
+  funding 쪽 응답은 시험으로 확인, share 정리 작업과 이어서 실제로 지워지는지는 돌려 보지 않음
+
+### 바꾼 파일
+
+- 도메인: `app/domain/model.py`(`Funding.updated_at`, `Gift.name` NULL 허용, `PolicyLimits.draft_retention_days`),  
+  `app/domain/funding_rules.py`(`month_floor` · `retention_started_at` 추가, `purge_funding` 확장,  
+  `validate_gift` NULL 안전)  
+- 응용: `funding_retention_service.py`(`purge_expired` 2단계, `_delete_stale_drafts`), `ports.py`  
+  (`find_stale_draft_ids` 추가, `find_purgeable_for_update(cutoff, limit)`,  
+  `delete_by_funding` → `anonymize_by_funding_ids`),  
+  `funding_service.py` · `receiver_service.py`(작성 중 저장 때 `updated_at`), `models.py`(`deleted_draft_count`,  
+  `EventName.DRAFTS_EXPIRED_DELETED`), `funding_query_service.py` · `invitation_service.py`(이름 없는 선물 타입 좁히기)  
+- 인프라: `sql_funding_repository.py`(`updated_at` 칸, 멈춤 포함 정리 조회, `find_stale_draft_ids`),  
+  `sql_report_repository.py`(`anonymize_by_funding_ids`), `settings.py`(`POLICY_DEFAULT_DRAFT_RETENTION_DAYS`, 기본 30),  
+  `config_store_policy_config.py`(설정 저장소 키 `draft_retention_days`, 정책 14개)  
+- 마이그레이션: `alembic/versions/0003_retention_gaps_d14.py`(아래)  
+- 시험: `tests/test_retention_d14.py`(새 파일), `tests/test_infrastructure_units.py` · `tests/test_sql_integration.py`에 추가,  
+  `tests/test_internal_api.py`(기존 보관기한정리#2를 D-14 기준으로 고침: 응답 두 칸, 사진 키 NULL, 신고는 별명만 비움),  
+  `tests/fakes.py`, `tests/data/expected/purge-expired-fundings-response.json`(`deletedDraftCount` 추가)
+
+### Alembic 0003
+
+- `funding.updated_at TIMESTAMPTZ NOT NULL DEFAULT now()`(기존 행은 `created_at`으로 채움)  
+- 색인 `idx_funding_draft_updated (updated_at) WHERE status = 'DRAFT'`,  
+  `idx_funding_paused_purge ((GREATEST(deadline_at, paused_at))) WHERE status = 'PAUSED'`  
+- `report.nickname` NULL 허용, `ck_report_nickname` = `nickname IS NULL OR char_length(nickname) BETWEEN 1 AND 10`  
+- 되돌리기: 별명이 빈 신고 삭제 → 제약 · NOT NULL 복원 → 색인 · 칸 삭제. 로컬에서 `upgrade head` → `downgrade 0002` →  
+  `upgrade head` → `upgrade head`(변경 없음) 순서로 실행해 모두 성공  
+- 앱 계정 `report_correction` DELETE 권한은 DevOps 절차라 포함하지 않음(로컬은 앱 계정이 표 소유자라 확인 불가)
+
+### 시험 결과
+
+- 새 시험 16개: 단위 · API 15개(`test_retention_d14.py` 14개 + 정책 대체값 1개), 실제 DB 통합 1개  
+  - G1: 29일 남음 · 30일 지나 받을 곳과 함께 삭제(사진 키 참조 없음 확인) · 진행 중 · 종료는 대상 아님 · 기간은 정책값 ·  
+    작성 중 저장 5종과 만들기가 `updated_at` 갱신  
+  - G2: 멈춤이 마감보다 늦은 경우 · 이른 경우 각각 기간 전 · 후, 둘 다 기간 안이면 남김  
+  - G3: 시각 그 달 1일(한국 시간 경계 포함), 생일 · 선물 이름 · 사진 키 없음, 금액 · 등급 남음, 신고 별명만 NULL, 정정 이력 삭제  
+- 수정 전 실행: 단위 15개 실패(새 시험 14개 + 고친 기존 시험 1개), 통과 1개(`test_paused_funding_before_retention_is_kept`,  
+  기존 동작을 지키는 시험), 통합 1개 실패  
+- 수정 뒤: funding `308 passed, 3 skipped, 6 deselected`(이전 293 → 308), 통합(`-m integration`, 로컬 postgres)  
+  `6 passed` 연속 3회. ruff 바꾼 파일 오류 0 · 형식 맞음, mypy 오류 0  
+- 통합 시험은 시험 행만 2001 ~ 2002년으로 옮기고 시계도 그때로 맞춰 다른 시험 자료를 건드리지 않음(정리된 행은 끝에서 직접 삭제).  
+  실행 뒤 신고 115건 그대로, 2003년 이전 행 0건. 시험 자료가 바뀌지 않아 `load.py`는 돌리지 않음
+
+### 남은 점
+
+- 정리하면 상태가 PURGED로 바뀌어 정리 직전 상태(목표 도달 종료 · 마감 종료 · 멈춤)는 따로 남지 않음.  
+  종료 시각 · 멈춘 시각 칸이 있는지로 종료 / 멈춤만 나눌 수 있음. "상태를 통계로 남김"을 이 수준으로 볼지 담당자 확인 필요  
+- 작성 중 펀딩 삭제 · 정리 사실은 화면 · 알림으로 알리지 않음(설계 범위 밖)  
+- `seed/02-funding.sql`은 `updated_at`을 넣지 않아 적재 시각이 기본값으로 들어감. 0003 적용 뒤 `load.py` 재적재는 실행하지 않음  
+- 측정 기록 `FUNDING_PURGED`에는 여전히 펀딩 ID가 남음(G4, 이번 범위 밖)  
+- share 정리 작업과 이어서 사진 파일이 실제로 지워지는 것, 운영 계정 권한은 확인하지 않음

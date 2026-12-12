@@ -230,3 +230,119 @@ def test_list_my_fundings_on_real_postgres(env):
     items = client.get("/api/v1/fundings", headers=head).json()["items"]
     assert [(i["fundingId"], i["status"], i["giftName"]) for i in items] == [(fid, "OPEN", "에어팟")]
     assert client.get("/api/v1/fundings", headers={"X-Member-Id": str(uuid.uuid4())}).json() == {"items": []}
+
+
+def test_d14_retention_gaps_on_real_postgres(env):
+    """D-14: 작성 중 30일 통째 삭제(G1), 멈춘 펀딩은 마감 · 멈춘 시각 중 늦은 때부터(G2), 정리 뒤 남는 칸(G3)을 실제 SQL로 확인.
+
+    다른 행(시험 자료)을 건드리지 않도록 이 시험의 행만 2001 ~ 2002년으로 옮기고 시계도 그때로 맞춤.
+    정리된 행은 회원 ID가 비어 고정 장치가 못 지우므로 끝에서 펀딩 ID로 직접 지움.
+    """
+    from datetime import UTC, datetime
+
+    from app.domain.model import CorrectionKind, CorrectionRecord
+    from app.infrastructure.sql_unit_of_work import current_connection
+
+    services, client, member, clock, uow, fundings = env
+    kst = "Asia/Seoul"
+    fid, token, head = _open_funding(client, member, clock)
+    rid = str(uuid.uuid4())
+    reported = client.post(
+        f"/api/v1/invitations/{token}/reports", json={"reportId": rid, "nickname": "민수", "amount": 30000}
+    )
+    assert reported.status_code == 201
+    paused = client.post(
+        f"/internal/v1/fundings/{fid}/pause",
+        headers={"X-Internal-Token": INTERNAL_TOKEN, "X-Operator-Id": "op-1"},
+        json={"reasonCode": "FRAUD_REPORTED"},
+    )
+    assert paused.status_code == 200, paused.text
+    drafter = str(uuid.uuid4())
+    draft_head = {"X-Member-Id": drafter}
+    created = client.post("/api/v1/fundings", headers=draft_head, json={"occasion": "BIRTHDAY", "ownerNickname": "둘"})
+    draft_id = created.json()["fundingId"]
+    receiver_body = {"type": "BANK_ACCOUNT", "bankCode": "088", "accountNumber": "110-123-45678", "holderName": "김둘"}
+    assert (
+        client.put(f"/api/v1/fundings/{draft_id}/receiver", headers=draft_head, json=receiver_body).status_code == 200
+    )
+    reports = SqlReportRepository()
+    try:
+        with uow.transaction():
+            sql = current_connection()
+            sql.execute(
+                "UPDATE funding SET created_at = '2001-03-15 10:00+09', updated_at = '2001-03-16 10:00+09', "
+                "opened_at = '2001-03-17 10:00+09', deadline_at = '2001-05-20 23:59+09', "
+                "paused_at = '2001-06-10 12:00+09', birthday = '2001-05-21' WHERE funding_id = %s::uuid",
+                (fid,),
+            )
+            sql.execute("UPDATE report SET reported_at = '2001-05-02 08:00+09' WHERE funding_id = %s::uuid", (fid,))
+            reports.add_correction(CorrectionRecord(rid, CorrectionKind.FRIEND_EDIT, 30000, 30000, NOW))
+            sql.execute(
+                "UPDATE funding SET created_at = '2002-04-01 10:00+09', updated_at = '2002-04-01 10:00+09' "
+                "WHERE funding_id = %s::uuid",
+                (draft_id,),
+            )
+        # 멈춘 시각(2001-06-10) + 365일 직전: 마감(2001-05-20)은 지났어도 늦은 쪽인 멈춤 기준이라 아직 정리 안 됨
+        clock.current = datetime(2002, 6, 9, 0, 0, tzinfo=UTC)
+        first = services.retention.purge_expired()
+        assert first.deleted_draft_count == 1  # 2002-04-01 수정 뒤 30일 넘음
+        with uow.transaction():
+            sql = current_connection()
+            assert (
+                sql.execute("SELECT count(*) AS n FROM funding WHERE funding_id = %s::uuid", (draft_id,)).fetchone()[
+                    "n"
+                ]
+                == 0
+            )
+            assert (
+                sql.execute("SELECT count(*) AS n FROM receiver WHERE funding_id = %s::uuid", (draft_id,)).fetchone()[
+                    "n"
+                ]
+                == 0
+            )
+            assert fundings.find(fid).status is FundingStatus.PAUSED
+        clock.current = datetime(2002, 6, 11, 0, 0, tzinfo=UTC)
+        second = services.retention.purge_expired()
+        assert second.purged_count == 1 and second.deleted_draft_count == 0
+        with uow.transaction():
+            sql = current_connection()
+            row = sql.execute(
+                "SELECT status, owner_member_id, owner_nickname, invite_token, birthday, gift_name, gift_photo_key, "
+                "gift_shop_url, gift_price, target_amount, total_reported, friend_report_count, grade, "
+                "to_char(created_at AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI') AS created, "
+                "to_char(updated_at AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI') AS updated, "
+                "to_char(opened_at AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI') AS opened, "
+                "to_char(deadline_at AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI') AS deadline, "
+                "to_char(paused_at AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI') AS paused, closed_at "
+                "FROM funding WHERE funding_id = %s::uuid",
+                (kst, kst, kst, kst, kst, fid),
+            ).fetchone()
+            assert row["status"] == "PURGED" and row["owner_member_id"] is None and row["owner_nickname"] is None
+            assert row["invite_token"] is None and row["birthday"] is None and row["gift_name"] is None
+            assert row["gift_photo_key"] is None and row["gift_shop_url"] is None
+            assert (row["gift_price"], row["target_amount"], row["total_reported"]) == (100000, 100000, 30000)
+            assert row["friend_report_count"] == 1 and row["grade"] == "NORMAL" and row["closed_at"] is None
+            assert {row[k] for k in ("created", "updated", "opened")} == {"2001-03-01 00:00"}
+            assert (row["deadline"], row["paused"]) == ("2001-05-01 00:00", "2001-06-01 00:00")
+            report = sql.execute(
+                "SELECT nickname, amount, to_char(reported_at AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI') AS at "
+                "FROM report WHERE funding_id = %s::uuid",
+                (kst, fid),
+            ).fetchall()
+            assert [(r["nickname"], r["amount"], r["at"]) for r in report] == [(None, 30000, "2001-05-01 00:00")]
+            assert (
+                sql.execute(
+                    "SELECT count(*) AS n FROM report_correction WHERE report_id = %s::uuid", (rid,)
+                ).fetchone()["n"]
+                == 0
+            )
+            assert (
+                sql.execute("SELECT count(*) AS n FROM receiver WHERE funding_id = %s::uuid", (fid,)).fetchone()["n"]
+                == 0
+            )
+        assert services.retention.purge_expired().purged_count == 0  # 이미 정리된 행은 다시 고르지 않음(멱등)
+    finally:
+        with uow.transaction():
+            fundings.delete_by_ids([fid, draft_id])
+            for row in fundings.find_all_by_member_for_update(drafter):
+                fundings.delete_by_ids([row.funding_id])

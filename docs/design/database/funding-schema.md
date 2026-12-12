@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS funding.funding (
     total_reported        BIGINT        NOT NULL DEFAULT 0,
     friend_report_count   INTEGER       NOT NULL DEFAULT 0,
     created_at            TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    updated_at            TIMESTAMPTZ   NOT NULL DEFAULT now(),
     opened_at             TIMESTAMPTZ,
     closed_at             TIMESTAMPTZ,
     receipt_confirmed_at  TIMESTAMPTZ,
@@ -111,6 +112,12 @@ CREATE INDEX IF NOT EXISTS idx_funding_open_deadline
 -- find_purgeable_ids: 종료 시각 <= cutoff인 CLOSED_*
 CREATE INDEX IF NOT EXISTS idx_funding_closed_at
     ON funding.funding (closed_at) WHERE status IN ('CLOSED_GOAL', 'CLOSED_DEADLINE');
+-- find_purgeable_ids: 멈춘 펀딩은 마감 · 멈춘 시각 중 늦은 때 <= cutoff (D-14 G2)
+CREATE INDEX IF NOT EXISTS idx_funding_paused_purge
+    ON funding.funding ((GREATEST(deadline_at, paused_at))) WHERE status = 'PAUSED';
+-- find_stale_drafts: 마지막 수정 <= now - 작성 중 보관 기간(기본 30일) (D-14 G1)
+CREATE INDEX IF NOT EXISTS idx_funding_draft_updated
+    ON funding.funding (updated_at) WHERE status = 'DRAFT';
 -- find_by_photo_keys (share 사진 정리, S2)
 CREATE INDEX IF NOT EXISTS idx_funding_photo_key
     ON funding.funding (gift_photo_key) WHERE gift_photo_key IS NOT NULL;
@@ -120,6 +127,9 @@ COMMENT ON COLUMN funding.funding.owner_member_id IS 'member 서비스 회원 ID
 COMMENT ON COLUMN funding.funding.gift_photo_key IS 'share 서비스 사진 키 문자열 (외래 키 없음)';
 COMMENT ON COLUMN funding.funding.total_reported IS '종류별 신고 합계 (UNCONFIRMED 제외). 신고와 같은 트랜잭션에서 갱신';
 COMMENT ON COLUMN funding.funding.status_reason IS '운영자 멈춤 · 되돌리기 이유 코드 (자유 메모는 저장하지 않음)';
+COMMENT ON COLUMN funding.funding.updated_at IS '마지막 수정 시각. 작성 중 저장마다 갱신, 작성 중 30일 정리 기준 (D-14 G1)';
+COMMENT ON COLUMN funding.funding.birthday IS '생일 날짜. PURGED 시 NULL (D-14 G3)';
+COMMENT ON COLUMN funding.funding.gift_name IS '선물 이름. PURGED 시 NULL (D-14 G3)';
 
 -- ---------------------------------------------------------------------
 -- 2. report : 보냈어요 신고 (Report)
@@ -127,7 +137,7 @@ COMMENT ON COLUMN funding.funding.status_reason IS '운영자 멈춤 · 되돌�
 CREATE TABLE IF NOT EXISTS funding.report (
     report_id       UUID         NOT NULL,
     funding_id      UUID         NOT NULL,
-    nickname        VARCHAR(10)  NOT NULL,
+    nickname        VARCHAR(10),
     amount          INTEGER      NOT NULL,
     original_amount INTEGER,
     kind            VARCHAR(20)  NOT NULL,
@@ -144,7 +154,7 @@ CREATE TABLE IF NOT EXISTS funding.report (
     CONSTRAINT ck_report_status CHECK (status IN ('ACTIVE', 'UNCONFIRMED')),
     CONSTRAINT ck_report_amount CHECK (amount >= 1),
     CONSTRAINT ck_report_original_amount CHECK (original_amount IS NULL OR original_amount >= 1),
-    CONSTRAINT ck_report_nickname CHECK (char_length(nickname) BETWEEN 1 AND 10),
+    CONSTRAINT ck_report_nickname CHECK (nickname IS NULL OR char_length(nickname) BETWEEN 1 AND 10),
     CONSTRAINT ck_report_edit_count CHECK (edit_count >= 0),
     CONSTRAINT ck_report_first_amount CHECK (
         (kind = 'FRIEND' AND first_amount >= 1) OR (kind <> 'FRIEND' AND first_amount IS NULL))
@@ -159,6 +169,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_report_owner_share
 
 COMMENT ON TABLE funding.report IS '보냈어요 신고 (Report). 친구 신고 report_id = 웹 앱 생성 UUID(멱등 키)';
 COMMENT ON COLUMN funding.report.first_amount IS '친구 신고의 처음 신고 금액. 저장 뒤 바꾸지 않음. 친구용 모인 % 계산 전용 (ADR-017 #4)';
+COMMENT ON COLUMN funding.report.nickname IS '친구 별명. 펀딩 PURGED 정리 때만 NULL, 금액은 남김 (D-14 G3). 그 밖에는 앱이 필수 검사';
 COMMENT ON COLUMN funding.report.edit_count IS '친구 종료 전 수정 횟수. 상한(설정, 기본 3) 이상이면 EDIT_LIMIT_REACHED (ADR-017)';
 
 -- ---------------------------------------------------------------------
@@ -182,7 +193,7 @@ CREATE TABLE IF NOT EXISTS funding.report_correction (
 CREATE INDEX IF NOT EXISTS idx_report_correction_report
     ON funding.report_correction (report_id, recorded_at);
 
-COMMENT ON TABLE funding.report_correction IS '신고 정정 이력 (CorrectionRecord). 추가 전용, 수정 · 삭제 없음(보관 기간 정리 · 탈퇴 제외)';
+COMMENT ON TABLE funding.report_correction IS '신고 정정 이력 (CorrectionRecord). 추가 전용, 수정 없음. 삭제는 보관 기간 정리(D-14) · 탈퇴 때만';
 
 -- ---------------------------------------------------------------------
 -- 4. receiver : 받을 곳 (Receiver, 암호문만 저장)
@@ -243,14 +254,24 @@ COMMIT;
 
 - 앱 계정 `funding_app`은 `funding` 스키마에만 권한. member · share 스키마 권한 없음(서비스별 스키마 원칙)  
 - `activity_log`는 추가 전용: 앱 계정에 UPDATE · DELETE를 주지 않음  
-- `report_correction`은 탈퇴 · 정리 때 펀딩 삭제의 연쇄 삭제(ON DELETE CASCADE)로만 지워짐.  
-  연쇄 삭제는 참조 동작이라 앱 계정의 DELETE 권한이 없어도 수행됨
+- `report_correction`은 탈퇴 때 펀딩 삭제의 연쇄 삭제(ON DELETE CASCADE)로 지워짐.  
+  D-14부터 보관 기간 정리는 신고 행을 남기고(별명만 NULL) 정정 이력만 지우므로 앱 계정에 DELETE를 줌.  
+  UPDATE는 주지 않아 추가 전용(수정 없음)은 유지됨  
+- 정리 작업 SQL 요지(D-14 G3, 연월화 = `date_trunc('month', 칸 AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul'`)  
+  - `DELETE FROM report_correction WHERE report_id IN (SELECT report_id FROM report WHERE funding_id = ANY($1))`  
+  - `UPDATE report SET nickname = NULL, reported_at = 연월화(reported_at), corrected_at = 연월화(corrected_at) WHERE funding_id = ANY($1)`  
+  - `DELETE FROM receiver WHERE funding_id = ANY($1)`  
+  - `UPDATE funding SET status = 'PURGED', owner_member_id · owner_nickname · invite_token · gift_name · birthday ·`  
+    `gift_shop_url · gift_photo_key · usual_gift_amount = NULL, 시각 7개 = 연월화(...) WHERE funding_id = ANY($1)`  
+    `AND status IN ('CLOSED_GOAL', 'CLOSED_DEADLINE', 'PAUSED')`  
+- 작성 중 정리(D-14 G1): `DELETE FROM funding WHERE funding_id = ANY($1) AND status = 'DRAFT'` (받을 곳 · 신고 CASCADE)
 
 ```sql
 -- 계정 생성은 DevOps 절차(비밀번호는 비밀값 저장소). 아래는 권한 부여만
 GRANT USAGE ON SCHEMA funding TO funding_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON funding.funding, funding.report, funding.receiver TO funding_app;
-GRANT SELECT, INSERT ON funding.report_correction, funding.activity_log TO funding_app;
+GRANT SELECT, INSERT, DELETE ON funding.report_correction TO funding_app;  -- DELETE: 보관 기간 정리(D-14)
+GRANT SELECT, INSERT ON funding.activity_log TO funding_app;
 REVOKE ALL ON SCHEMA funding FROM PUBLIC;
 ```
 
@@ -278,4 +299,8 @@ REVOKE ALL ON SCHEMA funding FROM PUBLIC;
   펀딩별 24시간 확인 횟수 쿼리가 `idx_activity_log_funding_event` 인덱스만 읽음(Index Only Scan) 확인
 - 2026-12-11 가디언 재리뷰 보완(ADR-017 #4): `report.first_amount` · `ck_report_first_amount` 추가.  
   친구 신고만 값이 있고(1 이상) 수정 · 정정 때 바꾸지 않음. 친구용 모인 % 합계 = 주인공 몫 + 직접 더한 금액 +  
-  친구 신고(ACTIVE)의 `first_amount` 합. 실행 결과는 아래 DDL 재실행 기록 참고
+  친구 신고(ACTIVE)의 `first_amount` 합. 실행 결과는 아래 DDL 재실행 기록 참고  
+- 2026-12-12 담당자 결정 D-14(개인정보 보관 공백 G1 ~ G3) 반영: `funding.updated_at` · `idx_funding_draft_updated` ·  
+  `idx_funding_paused_purge` 추가, `report.nickname` NULL 허용(`ck_report_nickname` 조건 변경),  
+  `report_correction` 앱 계정 DELETE 권한 추가. 기존 행의 `updated_at`은 마이그레이션에서 `created_at`으로 채움.  
+  이 변경의 DDL 실행 확인은 설계 단계에서 하지 않음(서버 미기동). 개발 단계 Alembic 0003 통합 시험으로 확인

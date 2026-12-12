@@ -75,7 +75,7 @@ class FundingQueryService:
                 photo_key=gift.photo_key,
                 photo_url=photo_url(self._links, gift.photo_key),
             )
-            if gift
+            if gift is not None and gift.name is not None  # 이름 없는 선물은 정리됨(PURGED)뿐이며 여기까지 오지 않음
             else None,
             target_amount=funding.target_amount,
             expected_friend_count=funding.expected_friend_count,

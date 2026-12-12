@@ -243,7 +243,7 @@ DevOps 엔지니어
 - Advisor의 응답은 최대 200자를 초과하지 않게 함
 
 ## 백엔드 서비스 기동/중지
-python3 C:\Users\KANG\.claude\plugins\cache\npd\npd\1.2.2/resources/tools/customs/general/run-backend.py [{service-name}] {OPTIONS}
+python3 ~/plugins/npd/resources/tools/customs/general/run-backend.py [{service-name}] {OPTIONS}
 OPTIONS:
 ```
 # 전체 서비스 시작 (서비스 간 5초 delay, 기존 실행 중인 서비스는 자동 중지)
@@ -266,7 +266,7 @@ OPTIONS:
 ```
 
 ## 프론트엔드 서비스 기동/중지
-python3 C:\Users\KANG\.claude\plugins\cache\npd\npd\1.2.2/resources/tools/customs/general/run-frontend.py [{service-name}] {OPTIONS}
+python3 ~/plugins/npd/resources/tools/customs/general/run-frontend.py [{service-name}] {OPTIONS}
 
 ```
 # 프론트엔드 개발 서버 시작
@@ -312,6 +312,8 @@ status
 - Phase 5/Step 1-1 이벤트 스토밍 초안 승인 (2026-12-07). 피그잼 보드 Step 5를 옮긴 연결도 1개와  
   유저플로우 시퀀스 다이어그램 9개(docs/plan/think/es/*.puml, 문법 검사 통과), 결과 문서 이벤트스토밍결과.md.  
   es/리뷰의견.md는 이전 다른 초안에 대한 의견이라 이번 초안에는 쓰지 않음  
+- Phase 5/Step 1-2 팀 검토 (2026-12-07, 이소연 진행, 승인 대기). 8명 의견 59개를 es/리뷰의견.md로 묶음  
+  (이전 초안 의견은 Git 기록으로만 남김). 아래 PRD 이후 작업은 이 검토 전 초안 기준이라 의견이 반영되지 않음  
 - Phase 5/Step 2 PRD 작성 완료 (2026-12-09, 담당자 지시로 이벤트 스토밍 Step 1-2·1-3을 건너뛰고 초안 기준 작성).  
   초안 → 4명 검토(의견 56개) → 반영(반영 49 · 부분 6 · 보류 1) 순으로 각 단계 승인.  
   산출물: docs/plan/design/PRD_20261209.md (v0.2 검토 반영본, FR 29 · NFR 23번), PRD-리뷰의견_20261209.md,  
@@ -375,3 +377,46 @@ status
   검증: PlantUML 46 · Mermaid 12 · swagger-cli 3 통과, 유저스토리 34개 API · 논리 아키텍처 추적 누락 0.  
   담당자 판단 대기: high-level-architecture-review.md D1 ~ D7(EKS/ECS 예산, 목표 금액 역산 방지에 따른 기획 변경 등)  
 - design: Done
+
+### develop
+- 진행 모드: 단계별 승인  
+- 개발 범위: Phase 1 스프린트 1 ~ 4 (HighLevel 14.1, 2026-12-11 담당자 선택). 준비(AWS 구축) · 시범 운영 · Phase 2 · 3 제외  
+- 정책 기준: high-level-architecture-review.md D1 ~ D7은 리뷰 권고안으로 개발(담당자 지시), 결정이 바뀌면 해당 부분만 수정.  
+  FR-27(친구 화면 모인 %)은 승인 전이라 친구 화면에서 뺌(프로토타입 v0.2와 같게)  
+- 프로토타입 기준: docs/plan/design/uiux/prototype-final (wishmoa v0.2 원본)  
+- 마지막 완료 Phase/Step: Phase 5/Step 1 개발 완료 (2026-12-12). 서비스 · 컨테이너 중지(DB 자료는 postgres-data에 남음),  
+  tools/run-backend.py · run-frontend.py 복사, README.md 작성(실행은 run-local.py 권장, run-backend.py는 .env를 읽지 않음).  
+  단위 시험 funding 308 · member 102 · share 127 · 화면 13 통과. 다음: /npd:deploy (배포 전 필수 6건은 final-report 7장).  
+  이전 Phase 4/Step 3 최종 보고 (2026-12-12). docs/develop/test/final-report.md 조건부 통과(배포 전 필수 6건 ·  
+  시범 운영 전 Major 4건). 진짜 카카오 로그인 · 공유 통과(공유 사진 칸 오류 수정 kakaoFeed.ts). 약관 · 처리방침 초안 docs/legal 3개  
+  (법률 자문 전). 담당자 결정 D-14 보관 공백 G1 ~ G3 수정(Alembic 0003, funding 308 통과 · 통합 6 통과). 다음: Phase 5 개발 완료.  
+  이전 Phase 4/Step 2 (2026-12-12). 제품 검증: 피오 조건부 통과(실기기 · 진짜 카카오페이 링크 확인 조건), 도그냥 심미 · 사용성 통과.  
+  개선 2회 반영(담당자 결정 D-09 메뉴 · 내 펀딩 기록 GET /api/v1/fundings, D-10 설문 숨김, D-11 주소 숨김 · 로그인 동의, D-12 송금 링크 qr.kakaopay.com만),  
+  e2e 35 통과 · 실패 0, docs/develop/test/verify-po-3 · verify-sp-3 ~ 4 · e2etest-3.md. 이전 Phase 4/Step 1 (2026-12-12). 브라우저 자동 시험 2회차 통과: TC 38개 중 PASS 35 · FAIL 0 · BLOCKED 3(장애 주입 · 부하 ·  
+  역산 200건, 별도 환경 필요), axe 26화면 위반 0, docs/develop/test/e2etest-1 ~ 2.md, e2e/. 담당자 결정 D-08 되돌리기 RESTORE 추가  
+  (설계 · 서버 Alembic 0002 · 화면). 이전 Phase 3/Step 4 (2026-12-12). 프로토타입 커버리지 3회차 통과(조건부): 화면 19/19, 기능 112/114(외부 키 2건 제외 100%),  
+  연결성 FAIL 0, docs/develop/test/prototype-coverage-1 ~ 3.md. Known Gaps: 카카오 공유(키), 받음 확인 뒤 입구(설계 공백) 등.  
+  이전 Phase 3/Step 3 (2026-12-12). API 41개 360건, 실패 8건 수정 후 재시험 통과(금액 엄격 검사 · 프록시 동시 접속 ·  
+  로그 오류), docs/develop/api-test-result.md. 이전 Phase 3/Step 1 (2026-12-12, Step 2 AI는 SKIP). 로컬 프록시 8080 · 카카오 대역 8090 · tools/run-local.py,  
+  화면 실제 서버 연동(npm run dev:live, F1 ~ F7 통과), 사전 점검 docs/develop/test/prototype-precheck.md(19/19).  
+  담당자 판단 대기: 받음 확인 뒤 카드 · 탈퇴 입구(설계 공백, local-integration.md 9장). 이전 Phase 2/Step 4 (2026-12-12). Step 4: test-data/seed 3개 + load.py(2회 적재 행 수 동일, 회원 13 · 펀딩 18 ·  
+  신고 115), docs/develop/test-data.md. 시연 계정 101. 이전 Phase 2/Step 2 (Step 3 AI는 SKIP). Step 1: member 3 · share 8 · funding 30 API(FUND-080 제외),  
+  pytest 100 · 123 · 140 통과, docs/develop/backend-result-*.md. Step 2: 화면 19 + D-01 4개, 커버리지 · 수정 3건 docs/develop/frontend-result.md.  
+  이전: Phase 1/Step 6 (2026-12-11). Step 6: {서비스}/.run/{서비스}.run.xml 3개(8081 ~ 8083 기동 · health 확인).  
+  Step 5 AI는 SKIP. Step 1: docs/develop/dev-plan.md(D-01 ~ D-07 권장안 확정),  
+  test/design-contract/ 행위 계약 36개(분기 256 = it 256, tsc 통과), 친구용 progressPercent 설계 제거. Step 2: member/ · funding/ · share/  
+  골격(Python 3.13, health · pytest 통과). Step 3: docker-compose.yml(postgres 18 · localstack 4.9 · prism 3개 + 진입점 4010),  
+  docs/develop/backing-service-result.md. Step 4: frontend/(Vite 8 + React 19, 3000 기동 · build 통과, 첫 JS gzip 107.9KB)  
+- 지원 변수:  
+  - BACKEND_STACK: PYTHON  
+  - TEST_MODE: AUTO  
+  - PLATFORM: REACT (HighLevel 6장 React 19 + Vite)  
+  - FRONTEND_PORT: 3000  
+  - MOCK: SINGLE (진입점 4010 하나, 내부 Prism 3개)  
+- 외부 연동: EXT-01(카카오 로그인): 설정됨(로컬 주소, 로그인 PASS · 탈퇴 연결 끊기 미검증), EXT-02(카카오 JavaScript SDK): 설정됨(로컬 공유 PASS), EXT-03(AWS KMS): 미설정,  
+  EXT-04(Amazon S3): 미설정, EXT-05(CloudFront): 미설정, EXT-06(SSM Parameter Store): 미설정,  
+  EXT-07(Secrets Manager): 미설정, EXT-08(RDS PostgreSQL): 미설정(로컬은 docker-compose PostgreSQL),  
+  EXT-09(API Gateway+Lambda 인가자+WAF): 미설정, EXT-10(ECR·EKS·GitHub OIDC): 미설정, EXT-11(Route 53+ACM+SNS): 미설정.  
+  Gemini(이미지 생성): 미설정(사진 없는 브랜드라 불필요)  
+- RAG 원본 문서: 해당 없음 (v0.1 AI 기능 0개)
+- develop: Done

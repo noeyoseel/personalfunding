@@ -20,8 +20,8 @@ from app.infrastructure.sql_unit_of_work import current_connection, translate_db
 _COLUMNS = (
     "funding_id, owner_member_id, occasion, owner_nickname, status, gift_name, gift_price, gift_shop_url, "
     "gift_photo_key, target_amount, expected_friend_count, usual_gift_amount, shortfall_rule, surplus_rule, "
-    "birthday, deadline_at, invite_token, grade, total_reported, friend_report_count, created_at, opened_at, "
-    "closed_at, receipt_confirmed_at, paused_at, status_reason"
+    "birthday, deadline_at, invite_token, grade, total_reported, friend_report_count, created_at, updated_at, "
+    "opened_at, closed_at, receipt_confirmed_at, paused_at, status_reason"
 )
 _ACTIVE = tuple(status.value for status in ACTIVE_STATUSES)
 
@@ -33,9 +33,9 @@ def _text(value: Any) -> str | None:
 
 def _to_funding(row: dict[str, Any]) -> Funding:
     """DB 행을 펀딩 엔티티로 바꿈."""
-    gift = (
+    gift = (  # 정리됨(PURGED)은 이름 없이 가격만 남음(D-14 G3)
         Gift(row["gift_name"], row["gift_price"], row["gift_shop_url"], row["gift_photo_key"])
-        if row["gift_name"] is not None
+        if row["gift_name"] is not None or row["gift_price"] is not None
         else None
     )
     rules = (
@@ -61,6 +61,7 @@ def _to_funding(row: dict[str, Any]) -> Funding:
         total_reported=row["total_reported"],
         friend_report_count=row["friend_report_count"],
         created_at=row["created_at"],
+        updated_at=row["updated_at"],
         opened_at=row["opened_at"],
         closed_at=row["closed_at"],
         receipt_confirmed_at=row["receipt_confirmed_at"],
@@ -95,6 +96,7 @@ def _params(funding: Funding) -> dict[str, Any]:
         "total_reported": funding.total_reported,
         "friend_report_count": funding.friend_report_count,
         "created_at": funding.created_at,
+        "updated_at": funding.updated_at,
         "opened_at": funding.opened_at,
         "closed_at": funding.closed_at,
         "receipt_confirmed_at": funding.receipt_confirmed_at,
@@ -119,7 +121,7 @@ class SqlFundingRepository(FundingRepositoryPort):
         row = current_connection().execute(f"SELECT {_COLUMNS} FROM funding WHERE {where}{suffix}", params).fetchone()
         return _to_funding(row) if row else None
 
-    def _many(self, sql: str, params: tuple[Any, ...]) -> list[Funding]:
+    def _many(self, sql: str, params: tuple[Any, ...] | dict[str, Any]) -> list[Funding]:
         """SELECT 결과를 펀딩 목록으로 바꿈."""
         return [_to_funding(row) for row in current_connection().execute(sql, params).fetchall()]
 
@@ -210,13 +212,33 @@ class SqlFundingRepository(FundingRepositoryPort):
         )
 
     @translate_db_errors
-    def find_purgeable_for_update(self, closed_before: datetime, limit: int) -> list[Funding]:
-        """보관 기간이 지난 종료 펀딩을 SKIP LOCKED로 잠그고 읽음."""
+    def find_purgeable_for_update(self, cutoff: datetime, limit: int) -> list[Funding]:
+        """보관 기간이 지난 종료 · 멈춘 펀딩을 SKIP LOCKED로 잠그고 읽음.
+
+        조건은 funding_rules.retention_started_at과 같음: 종료는 closed_at, 멈춤은 GREATEST(deadline_at, paused_at)
+        (색인 idx_funding_closed_at · idx_funding_paused_purge).
+        """
         return self._many(
-            f"SELECT {_COLUMNS} FROM funding WHERE status IN ('CLOSED_GOAL', 'CLOSED_DEADLINE') AND closed_at <= %s "
-            "ORDER BY closed_at LIMIT %s FOR UPDATE SKIP LOCKED",
-            (closed_before, limit),
+            f"SELECT {_COLUMNS} FROM funding WHERE "
+            "(status IN ('CLOSED_GOAL', 'CLOSED_DEADLINE') AND closed_at <= %(cutoff)s) "
+            "OR (status = 'PAUSED' AND GREATEST(deadline_at, paused_at) <= %(cutoff)s) "
+            "ORDER BY COALESCE(closed_at, GREATEST(deadline_at, paused_at)) LIMIT %(limit)s FOR UPDATE SKIP LOCKED",
+            {"cutoff": cutoff, "limit": limit},
         )
+
+    @translate_db_errors
+    def find_stale_draft_ids(self, updated_before: datetime, limit: int) -> list[str]:
+        """오래 고치지 않은 작성 중 펀딩 ID를 SKIP LOCKED로 잠그고 읽음(색인 idx_funding_draft_updated)."""
+        rows = (
+            current_connection()
+            .execute(
+                "SELECT funding_id FROM funding WHERE status = 'DRAFT' AND updated_at <= %s "
+                "ORDER BY updated_at LIMIT %s FOR UPDATE SKIP LOCKED",
+                (updated_before, limit),
+            )
+            .fetchall()
+        )
+        return [str(row["funding_id"]) for row in rows]
 
     @translate_db_errors
     def find_by_photo_keys(self, photo_keys: list[str]) -> list[Funding]:

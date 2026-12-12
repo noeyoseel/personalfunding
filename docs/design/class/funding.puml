@@ -116,6 +116,7 @@ package "funding.app.domain" {
             + total_reported: int
             + friend_report_count: int
             + created_at: datetime
+            + updated_at: datetime
             + opened_at: datetime | None
             + closed_at: datetime | None
             + receipt_confirmed_at: datetime | None
@@ -202,6 +203,7 @@ package "funding.app.domain" {
             + correction_days: int
             + receiver_delete_days: int
             + report_retention_days: int
+            + draft_retention_days: int
             + job_batch_size: int
             + confirm_floor_amount: int
             + amount_check_daily_limit: int
@@ -714,6 +716,7 @@ package "funding.app.application" {
 
         class PurgeExpiredJobResponse <<pydantic>> {
             + purged_count: int
+            + deleted_draft_count: int
         }
     }
 
@@ -732,6 +735,7 @@ package "funding.app.application" {
             {abstract} + close_expired(now: datetime, limit: int): list[Funding]
             {abstract} + find_purgeable_ids(cutoff: datetime, limit: int): list[str]
             {abstract} + purge_identifiers(funding_ids: list[str], now: datetime): int
+            {abstract} + find_stale_draft_ids(cutoff: datetime, limit: int): list[str]
             {abstract} + delete_by_ids(funding_ids: list[str]): int
         }
 
@@ -745,6 +749,7 @@ package "funding.app.application" {
             {abstract} + aggregate(funding_id: str): ReportTotals
             {abstract} + count_unconfirmed(funding_id: str): int
             {abstract} + delete_by_funding_ids(funding_ids: list[str]): int
+            {abstract} + anonymize_by_funding_ids(funding_ids: list[str]): int
         }
 
         interface ReceiverRepositoryPort <<Protocol>> {
@@ -987,6 +992,7 @@ package "funding.app.infrastructure" {
         + close_expired(now: datetime, limit: int): list[Funding]
         + find_purgeable_ids(cutoff: datetime, limit: int): list[str]
         + purge_identifiers(funding_ids: list[str], now: datetime): int
+        + find_stale_draft_ids(cutoff: datetime, limit: int): list[str]
         + delete_by_ids(funding_ids: list[str]): int
         - _to_funding(row: Mapping): Funding
     }
@@ -1372,7 +1378,9 @@ note top of FundingStatus
   OPEN -(합계 >= 목표, 신고 · 주인공 몫 · 정정 즉시)-> CLOSED_GOAL
   OPEN -(마감 시각 주기 작업)-> CLOSED_DEADLINE
   OPEN -(운영자 멈춤)-> PAUSED -(마감 전 되돌리기)-> OPEN
-  CLOSED_* -(보관 기간 지남)-> PURGED (식별 항목 삭제)
+  CLOSED_* -(closed_at + 보관 기간 지남)-> PURGED (식별 항목 삭제, D-14)
+  PAUSED -(max(deadline_at, paused_at) + 보관 기간 지남)-> PURGED (D-14 G2)
+  DRAFT -(updated_at + 작성 중 보관 기간(30일) 지남)-> 행 삭제 (D-14 G1)
   OPEN이라도 마감 시각이 지나면 친구 화면 · 받을 곳 · 신고는
   CLOSED_DEADLINE처럼 처리(effective_status)
 end note
@@ -1493,8 +1501,14 @@ note right of FundingRepositoryPort
     예외: 회원별 진행 중 1건 유일 제약 위반 → FundingError(ACTIVE_FUNDING_EXISTS, 409)
   - close_expired: OPEN이고 deadline_at <= now인 펀딩을 limit건까지 CLOSED_DEADLINE으로
     조건부 갱신, 바뀐 펀딩 반환
-  - find_purgeable_ids: 종료 시각 <= cutoff인 CLOSED_* ID, 읽기 전용
-  - purge_identifiers: 선물 이름 · 사진 키 · 쇼핑몰 주소 · 회원 ID 삭제, 상태 PURGED. 처리 건수 반환
+  - find_purgeable_ids: CLOSED_*는 closed_at, PAUSED는 max(deadline_at, paused_at)이
+    cutoff 이하인 ID. 행 잠금(SKIP LOCKED) (D-14 G2)
+  - purge_identifiers: 회원 ID · 별명 · 초대 토큰 · 선물 이름 · 생일 · 쇼핑몰 주소 · 사진 키 ·
+    평소 선물값 NULL, 시각 7개(created · updated · opened · deadline · closed · paused · receipt)는
+    KST 그 달 1일 00:00으로 낮춤, 금액 · 상태 남김, 상태 PURGED. 처리 건수 반환 (D-14 G3)
+  - find_stale_draft_ids: DRAFT이고 updated_at <= cutoff인 ID, 행 잠금(SKIP LOCKED).
+    같은 트랜잭션에서 delete_by_ids로 통째 삭제 (D-14 G1)
+  - save: DRAFT 저장 때 updated_at = now 갱신(받을 곳 저장 포함)
   - delete_by_ids: 펀딩 행 삭제(탈퇴). 처리 건수 반환
   - find_by_photo_keys: 사진 키를 참조하는 펀딩(PURGED 포함), 읽기 전용
   - find_by_ids: ID 목록에 해당하는 펀딩(PURGED 포함, 없는 ID는 빠짐), 읽기 전용(X-01)
@@ -1512,7 +1526,9 @@ note right of ReportRepositoryPort
   - list_cheerer_nicknames: FRIEND · ACTIVE 신고의 별명만
   - aggregate: 종류별 합계 · 친구 신고 수(UNCONFIRMED 제외)
   - Report.first_amount: 신고 저장 때 amount와 같은 값으로 넣고 바꾸지 않음(DDL 0001 유지, 친구용 % 계산에는 쓰지 않음)
-  - delete_by_funding_ids: 신고 · 정정 이력 삭제, 처리 건수 반환
+  - delete_by_funding_ids: 신고 · 정정 이력 삭제(탈퇴), 처리 건수 반환
+  - anonymize_by_funding_ids: 보관 기간 정리용. 정정 이력 삭제, 신고 별명 NULL,
+    reported_at · corrected_at은 KST 그 달 1일로 낮춤, 금액 · 종류 · 상태 남김 (D-14 G3)
 end note
 
 note right of ReceiverRepositoryPort
@@ -1531,7 +1547,8 @@ end note
 note right of PolicyConfigPort
   운영 설정값(설정 저장소)을 읽는 계약
   - get_limits: 목표 최소 · 시범 상한, 진행 중 1건, 생일 간격 365일, 생일까지 30일,
-    인원 상한 50명, 정정 · 받을 곳 삭제 7일, 신고 보관 기간, 주기 작업 1회 건수
+    인원 상한 50명, 정정 · 받을 곳 삭제 7일, 신고 보관 기간(365일, 확정 전),
+    작성 중 보관 기간(draft_retention_days 30일, D-14 G1), 주기 작업 1회 건수
   - get_links: 초대 링크 · 사진 CDN 기본 주소(inviteUrl · photoUrl 조립)
   - 예외: 설정 저장소 장애 시 마지막 캐시 값 반환, 캐시도 없으면 FundingError(SAVE_FAILED, 503)
   - 부수효과: 없음(읽기 전용)

@@ -1,4 +1,4 @@
-"""운영 설정값 어댑터(EXT-06): SSM Parameter Store에서 정책값 13개를 읽고 일정 시간 캐시함.
+"""운영 설정값 어댑터(EXT-06): SSM Parameter Store에서 정책값 14개를 읽고 일정 시간 캐시함.
 
 값이 없는 키는 대체값(PolicyDefaultSettings)을 씀. 읽기에 실패하면 마지막 캐시를 쓰고, 캐시도 없으면 StorageError임.
 """
@@ -64,7 +64,7 @@ class ConfigStorePolicyConfig(PolicyConfigPort):
         return values
 
     def _build(self, values: dict[str, str]) -> PolicyLimits:
-        """읽은 값으로 정책 13개를 만듦. 필수 6개가 없으면 KeyError, 선택 7개가 없으면 대체값을 씀."""
+        """읽은 값으로 정책 14개를 만듦. 필수 6개가 없으면 KeyError, 선택 8개가 없으면 대체값을 씀."""
         d = self._defaults
 
         def optional(name: str, default: int) -> int:
@@ -85,4 +85,5 @@ class ConfigStorePolicyConfig(PolicyConfigPort):
             correction_days=optional("correction_days", d.correction_days),
             receiver_delete_days=optional("receiver_delete_days", d.receiver_delete_days),
             report_retention_days=optional("report_retention_days", d.report_retention_days),
+            draft_retention_days=optional("draft_retention_days", d.draft_retention_days),
         )

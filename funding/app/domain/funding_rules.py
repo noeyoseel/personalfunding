@@ -25,7 +25,7 @@ from .model import (
 
 KST = timezone(timedelta(hours=9))  # 한국 표준시. 서머타임이 없어 고정 오프셋으로 충분함
 
-# 아래 상수는 요구사항이 값을 고정한 계산 규칙이며 운영 중 바꾸는 정책값이 아님(정책값 13개는 PolicyLimits)
+# 아래 상수는 요구사항이 값을 고정한 계산 규칙이며 운영 중 바꾸는 정책값이 아님(정책값 14개는 PolicyLimits)
 DEFAULT_USUAL_GIFT_AMOUNT = 50_000  # 평소 선물값 입력이 없을 때의 기준(API 명세 burden-estimate, UFR-FUND-030)
 DISPLAY_ROUND_UNIT = 1_000  # 1인당 예상 부담액 표시값은 천 원 단위 반올림(UFR-FUND-030)
 HIGH_GRADE_FLOOR = 150_000  # 고액 등급 시작 금액(UFR-FUND-090)
@@ -90,7 +90,7 @@ def validate_gift(gift: Gift) -> Gift:
     규칙: 이름 1 ~ 40자, 가격 1원 이상, 쇼핑몰 주소는 http(s) 형식, 사진 키 · 쇼핑몰 주소 중 하나 이상(UFR-FUND-010).
     예외: 형식 위반 VALIDATION_FAILED, 사진 키 · 주소 모두 없음 GIFT_SOURCE_REQUIRED.
     """
-    name = gift.name.strip()
+    name = (gift.name or "").strip()
     if not 1 <= len(name) <= GIFT_NAME_MAX_LENGTH or gift.price < 1:
         raise RuleViolation("VALIDATION_FAILED")
     shop_url = (gift.shop_url or "").strip() or None
@@ -364,17 +364,44 @@ def classify_fundings(funding_ids: list[str], fundings: list[Funding]) -> list[F
     return result
 
 
-def purge_funding(funding: Funding) -> Funding:
-    """보관 기간이 지난 종료 펀딩을 정리된 상태(PURGED)로 바꾼 새 값을 반환함.
+def month_floor(value: datetime) -> datetime:
+    """시각을 한국 시간 기준 그 달 1일 0시로 낮춤(연월만 남김, D-14 G3)."""
+    local = value.astimezone(KST)
+    return datetime(local.year, local.month, 1, tzinfo=KST)
 
-    개인을 알아볼 수 있는 값(회원 ID · 별명 · 초대 토큰 · 쇼핑몰 주소 · 평소 선물값)을 비움.
-    사진 키는 share의 사진 정리가 참조 상태를 확인할 수 있게 남김.
+
+def retention_started_at(funding: Funding) -> datetime | None:
+    """보관 기간을 세기 시작하는 시각. 종료는 종료 시각, 멈춤은 마감 · 멈춘 시각 중 늦은 때(D-14 G2), 그 밖은 None.
+
+    저장소의 정리 대상 조회(find_purgeable_for_update)가 같은 규칙을 SQL로 씀.
+    """
+    if funding.status in CLOSED_STATUSES:
+        return funding.closed_at
+    if funding.status is FundingStatus.PAUSED and funding.paused_at is not None:
+        if funding.deadline_at is None:
+            return funding.paused_at
+        return max(funding.deadline_at, funding.paused_at)
+    return None
+
+
+def _floor_or_none(value: datetime | None) -> datetime | None:
+    """값이 있으면 그 달 1일로 낮추고, 없으면 None."""
+    return month_floor(value) if value is not None else None
+
+
+def purge_funding(funding: Funding) -> Funding:
+    """보관 기간이 지난 종료 · 멈춘 펀딩을 정리된 상태(PURGED)로 바꾼 새 값을 반환함(NFR-23, D-14 G3).
+
+    지움: 회원 ID · 별명 · 초대 토큰 · 평소 선물값 · 생일 날짜 · 선물 이름 · 쇼핑몰 주소 · 사진 키.
+    남김(통계용): 선물 가격 · 목표 금액 · 모인 합계 · 참여 수 · 예상 인원 · 등급 · 처리 기준.
+    시각 7개(만든 · 수정 · 연 · 마감 · 종료 · 다 받음 · 멈춘)는 그 달 1일(한국 시간)로 낮춤.
+    사진 키를 비우면 share 사진 정리가 참조 없음으로 보고 사진을 지움.
     """
     from dataclasses import replace
 
     gift = funding.gift
     if gift is not None:
-        gift = Gift(name=gift.name, price=gift.price, shop_url=None, photo_key=gift.photo_key)
+        gift = Gift(name=None, price=gift.price, shop_url=None, photo_key=None)
     return replace(
         funding,
         status=FundingStatus.PURGED,
@@ -382,5 +409,13 @@ def purge_funding(funding: Funding) -> Funding:
         owner_nickname=None,
         invite_token=None,
         usual_gift_amount=None,
+        birthday=None,
         gift=gift,
+        created_at=month_floor(funding.created_at),
+        updated_at=month_floor(funding.updated_at),
+        opened_at=_floor_or_none(funding.opened_at),
+        deadline_at=_floor_or_none(funding.deadline_at),
+        closed_at=_floor_or_none(funding.closed_at),
+        receipt_confirmed_at=_floor_or_none(funding.receipt_confirmed_at),
+        paused_at=_floor_or_none(funding.paused_at),
     )

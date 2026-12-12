@@ -18,6 +18,8 @@ note over gw, db
   열기 전 펀딩은 "작성 중(DRAFT)" 상태로 서버에 저장함 (외부 시퀀스 02 가정과 맞춤)
   DRAFT는 funding API FundingStatus(DRAFT · OPEN · CLOSED_GOAL · CLOSED_DEADLINE · PAUSED · PURGED)에서 확정. 친구 응답 · 공개 요약 대상 아님
   사진은 웹 앱이 share에 먼저 올려 받은 사진 키만 전달함(funding -> share 호출 없음, 키는 그대로 저장)
+  작성 중 저장(선물 · 목표 · 받을 곳 · 기준 · 마감)마다 펀딩 마지막 수정 시각(updated_at) 갱신.
+  마지막 수정 + 30일(설정) 지나면 정리 작업이 통째 삭제 (D-14 G1, funding-보관기한정리)
 end note
 
 == 1. 펀딩 초안 만들기 ==

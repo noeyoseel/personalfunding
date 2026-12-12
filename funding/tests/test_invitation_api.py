@@ -157,7 +157,7 @@ def test_event_always_202_even_for_unknown_funding(world: World):
     missing = world.client.post(_url("nope", "/events"), json={"event": "ABUSE_CONTACT_OPENED"})
     assert ok.status_code == missing.status_code == 202
     assert [log.event_name for log in world.store.logs] == ["ABUSE_CONTACT_OPENED"]
-    assert world.client.post(_url(funding.invite_token, "/events"), json={"event": "HACK"}).status_code == 422
+    assert world.client.post(_url(funding.invite_token, "/events"), json={"event": "UNKNOWN_EVENT"}).status_code == 422
 
 
 # ---------- 받을 곳 ----------

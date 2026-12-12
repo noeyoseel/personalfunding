@@ -109,9 +109,9 @@ class CorrectionKind(Enum):
 
 @dataclass(frozen=True)
 class Gift:
-    """선물 정보 값 객체."""
+    """선물 정보 값 객체. 정리됨(PURGED)이면 이름 · 사진 키 · 쇼핑몰 주소를 비우고 가격만 남김(D-14 G3)."""
 
-    name: str
+    name: str | None  # PURGED이면 None
     price: int  # 원 단위
     shop_url: str | None
     photo_key: str | None  # share 사진 키(외래 키 없음)
@@ -146,6 +146,7 @@ class Funding:
     total_reported: int  # ACTIVE 신고 합계(원). 신고와 같은 트랜잭션에서만 갱신함
     friend_report_count: int  # ACTIVE 친구 신고 수
     created_at: datetime
+    updated_at: datetime  # 작성 중 마지막 수정 시각(만들기 · 작성 중 저장 · 열기). 작성 중 보관 기간의 기준(D-14 G1)
     opened_at: datetime | None
     closed_at: datetime | None
     receipt_confirmed_at: datetime | None
@@ -155,7 +156,10 @@ class Funding:
 
 @dataclass(frozen=True)
 class Report:
-    """보냈어요 신고 엔티티."""
+    """보냈어요 신고 엔티티.
+
+    펀딩이 정리(PURGED)되면 DB의 별명은 NULL이 되지만(D-14 G3) 정리된 펀딩의 신고는 도메인으로 읽지 않음.
+    """
 
     report_id: str
     funding_id: str
@@ -237,7 +241,7 @@ class OwnerFundingStats:
 
 @dataclass(frozen=True)
 class PolicyLimits:
-    """운영 설정값 13개. 설정 저장소에서 읽으며 코드에 값을 두지 않음."""
+    """운영 설정값 14개. 설정 저장소에서 읽으며 코드에 값을 두지 않음."""
 
     target_min_amount: int
     target_max_amount: int  # 목표 상한이자 친구 한 사람 금액의 공통 상한(ADR-017)
@@ -248,6 +252,7 @@ class PolicyLimits:
     correction_days: int
     receiver_delete_days: int
     report_retention_days: int
+    draft_retention_days: int  # 작성 중 펀딩을 마지막 수정 뒤 지우기까지의 일수(D-14 G1)
     job_batch_size: int
     confirm_floor_amount: int
     amount_check_daily_limit: int

@@ -24,7 +24,7 @@ TABLE(funding, "FUNDING\n(펀딩 · Funding + Gift + FundingRules)") {
     status: VARCHAR(20) NOT NULL
     --
     .. Gift (값 객체) ..
-    gift_name: VARCHAR(40)
+    gift_name: VARCHAR(40)  [PURGED 시 NULL, D-14]
     gift_price: INTEGER
     gift_shop_url: VARCHAR(2048)
     gift_photo_key: VARCHAR(255)  [share 사진 키, FK 없음]
@@ -35,7 +35,7 @@ TABLE(funding, "FUNDING\n(펀딩 · Funding + Gift + FundingRules)") {
     usual_gift_amount: INTEGER
     shortfall_rule: VARCHAR(20)
     surplus_rule: VARCHAR(20)
-    birthday: DATE
+    birthday: DATE  [PURGED 시 NULL, D-14]
     deadline_at: TIMESTAMPTZ
     UNIQUE(invite_token: VARCHAR(64))
     grade: VARCHAR(10)
@@ -46,6 +46,7 @@ TABLE(funding, "FUNDING\n(펀딩 · Funding + Gift + FundingRules)") {
     --
     .. 상태 시각 ..
     created_at: TIMESTAMPTZ NOT NULL
+    updated_at: TIMESTAMPTZ NOT NULL  [작성 중 30일 정리 기준, D-14]
     opened_at: TIMESTAMPTZ
     closed_at: TIMESTAMPTZ
     receipt_confirmed_at: TIMESTAMPTZ
@@ -57,7 +58,7 @@ TABLE(report, "REPORT\n(보냈어요 신고 · Report)") {
     PK(report_id: UUID)  [친구 신고는 웹 앱 생성 UUID = 멱등 키]
     --
     FK(funding_id: UUID) NOT NULL
-    nickname: VARCHAR(10) NOT NULL
+    nickname: VARCHAR(10)  [PURGED 정리 시 NULL, D-14]
     amount: INTEGER NOT NULL
     original_amount: INTEGER
     kind: VARCHAR(20) NOT NULL
@@ -116,6 +117,9 @@ note right of funding
   • idx_funding_closed_at (closed_at)
     WHERE status IN ('CLOSED_GOAL','CLOSED_DEADLINE')
   • idx_funding_photo_key (gift_photo_key) WHERE NOT NULL
+  • idx_funding_paused_purge (GREATEST(deadline_at, paused_at))
+    WHERE status = 'PAUSED'  (D-14 G2)
+  • idx_funding_draft_updated (updated_at) WHERE status = 'DRAFT'  (D-14 G1)
 
   <b>Check Constraints:</b>
   • status IN (DRAFT, OPEN, CLOSED_GOAL, CLOSED_DEADLINE, PAUSED, PURGED)
@@ -125,6 +129,14 @@ note right of funding
   • receipt_confirmed_at → CLOSED_* 또는 PURGED만
   • PURGED 아님 → owner_member_id · owner_nickname NOT NULL
   • target_amount 50,000 ~ 1,000,000, total_reported >= 0
+
+  <b>보관 정리 (D-14):</b>
+  • DRAFT: updated_at + 30일 지나면 행 삭제(CASCADE)
+  • CLOSED_*: closed_at, PAUSED: GREATEST(deadline_at, paused_at)
+    + 보관 기간(365일, 확정 전) 지나면 PURGED
+  • PURGED: 회원 ID · 별명 · 초대 토큰 · 선물 이름 · 생일 ·
+    쇼핑몰 주소 · 사진 키 · 평소 선물값 NULL,
+    시각 7개는 그 달 1일 00:00(KST)로 낮춤, 금액 · 상태 남김
 end note
 
 note right of report
@@ -136,7 +148,9 @@ note right of report
   <b>Check Constraints:</b>
   • kind IN (FRIEND, OWNER_SHARE, MANUAL)
   • status IN (ACTIVE, UNCONFIRMED)
-  • amount >= 1, char_length(nickname) 1 ~ 10
+  • amount >= 1, nickname IS NULL 또는 char_length 1 ~ 10
+  PURGED 정리: nickname NULL, reported_at · corrected_at
+  그 달 1일로 낮춤, 금액 남김 (D-14 G3)
 end note
 
 note bottom of report_correction
@@ -144,6 +158,7 @@ note bottom of report_correction
   • idx_report_correction_report (report_id, recorded_at)
   <b>Check:</b> kind IN (FRIEND_EDIT, AMOUNT_FIX,
     UNCONFIRMED, RESTORE, MANUAL_ADD)
+  PURGED 정리 · 탈퇴 때 행 삭제 (D-14)
 end note
 
 note bottom of receiver

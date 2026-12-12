@@ -81,8 +81,13 @@ class FundingRepositoryPort(Protocol):
         """마감 시각이 지난 진행 중 펀딩을 최대 limit건 잠그고 읽음. 다른 작업이 잠근 행은 건너뜀(SKIP LOCKED)."""
 
     @abstractmethod
-    def find_purgeable_for_update(self, closed_before: datetime, limit: int) -> list[Funding]:
-        """종료 시각이 closed_before 이하인 종료 펀딩을 최대 limit건 잠그고 읽음. SKIP LOCKED."""
+    def find_purgeable_for_update(self, cutoff: datetime, limit: int) -> list[Funding]:
+        """보관 기간 시작점(funding_rules.retention_started_at)이 cutoff 이하인 종료 · 멈춘 펀딩을 최대 limit건
+        잠그고 읽음. 멈춤은 마감 · 멈춘 시각 중 늦은 때가 시작점임(D-14 G2). SKIP LOCKED."""
+
+    @abstractmethod
+    def find_stale_draft_ids(self, updated_before: datetime, limit: int) -> list[str]:
+        """마지막 수정 시각이 updated_before 이하인 작성 중 펀딩 ID를 최대 limit건 잠그고 읽음(D-14 G1). SKIP LOCKED."""
 
     @abstractmethod
     def find_by_photo_keys(self, photo_keys: list[str]) -> list[Funding]:
@@ -125,8 +130,9 @@ class ReportRepositoryPort(Protocol):
         """확인 안 됨 표시된 신고 수를 반환함."""
 
     @abstractmethod
-    def delete_by_funding(self, funding_id: str) -> None:
-        """펀딩의 신고와 정정 이력을 모두 삭제함(보관 기간 정리용). 없으면 아무 일도 하지 않음."""
+    def anonymize_by_funding_ids(self, funding_ids: list[str]) -> None:
+        """보관 기간 정리(D-14 G3): 펀딩들의 정정 이력을 지우고, 신고는 별명만 비우고 금액은 남기며
+        신고 · 정정 시각을 그 달 1일(한국 시간)로 낮춤. 없으면 아무 일도 하지 않음."""
 
     @abstractmethod
     def add_correction(self, record: CorrectionRecord) -> None:

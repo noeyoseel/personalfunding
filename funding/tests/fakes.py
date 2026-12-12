@@ -17,6 +17,7 @@ from app.application.models import ActivityLogEntry, ApiConfig
 from app.application.participation_service import ParticipationService
 from app.application.ports import RepositoryConflict, StorageError
 from app.application.receiver_service import ReceiverService
+from app.domain import funding_rules
 from app.domain.model import (
     ACTIVE_STATUSES,
     CorrectionRecord,
@@ -57,6 +58,7 @@ LIMITS = PolicyLimits(
     correction_days=7,
     receiver_delete_days=7,
     report_retention_days=365,
+    draft_retention_days=30,
     job_batch_size=500,
     confirm_floor_amount=100_000,
     amount_check_daily_limit=150,
@@ -199,12 +201,16 @@ class FakeFundingRepo:
         ]
         return rows[:limit]
 
-    def find_purgeable_for_update(self, closed_before: datetime, limit: int) -> list[Funding]:
-        closed = (FundingStatus.CLOSED_GOAL, FundingStatus.CLOSED_DEADLINE)
+    def find_purgeable_for_update(self, cutoff: datetime, limit: int) -> list[Funding]:
+        started = [(funding_rules.retention_started_at(f), f) for f in self.s.fundings.values()]
+        rows = sorted(((at, f) for at, f in started if at is not None and at <= cutoff), key=lambda pair: pair[0])
+        return [f for _, f in rows][:limit]
+
+    def find_stale_draft_ids(self, updated_before: datetime, limit: int) -> list[str]:
         rows = [
-            f for f in self.s.fundings.values() if f.status in closed and f.closed_at and f.closed_at <= closed_before
+            f for f in self.s.fundings.values() if f.status is FundingStatus.DRAFT and f.updated_at <= updated_before
         ]
-        return rows[:limit]
+        return [f.funding_id for f in sorted(rows, key=lambda f: f.updated_at)][:limit]
 
     def find_by_photo_keys(self, photo_keys: list[str]) -> list[Funding]:
         return [f for f in self.s.fundings.values() if f.gift and f.gift.photo_key in photo_keys]
@@ -256,9 +262,15 @@ class FakeReportRepo:
     def count_unconfirmed(self, funding_id: str) -> int:
         return sum(1 for r in self.list_by_funding(funding_id) if r.status is ReportStatus.UNCONFIRMED)
 
-    def delete_by_funding(self, funding_id: str) -> None:
-        for rid in [r.report_id for r in self.list_by_funding(funding_id)]:
-            del self.s.reports[rid]
+    def anonymize_by_funding_ids(self, funding_ids: list[str]) -> None:
+        targets = [r for r in self.s.reports.values() if r.funding_id in funding_ids]
+        ids = {r.report_id for r in targets}
+        self.s.corrections = [c for c in self.s.corrections if c.report_id not in ids]
+        for r in targets:
+            corrected = funding_rules.month_floor(r.corrected_at) if r.corrected_at else None
+            self.s.reports[r.report_id] = replace(
+                r, nickname=None, reported_at=funding_rules.month_floor(r.reported_at), corrected_at=corrected
+            )
 
     def add_correction(self, record: CorrectionRecord) -> None:
         self.s.corrections.append(record)
@@ -433,6 +445,7 @@ class World:
             total_reported=0,
             friend_report_count=0,
             created_at=NOW - timedelta(days=2),
+            updated_at=NOW - timedelta(days=2),
             opened_at=NOW - timedelta(days=1),
             closed_at=None,
             receipt_confirmed_at=None,

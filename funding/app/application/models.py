@@ -163,6 +163,7 @@ class EventName:
     FUNDING_PAUSED = "FUNDING_PAUSED"
     FUNDING_RESUMED = "FUNDING_RESUMED"
     FUNDING_PURGED = "FUNDING_PURGED"
+    DRAFTS_EXPIRED_DELETED = "DRAFTS_EXPIRED_DELETED"  # D-14 G1: 펀딩 ID 없이 건수만 남김
     RECEIPT_CONFIRMED = "RECEIPT_CONFIRMED"
     RECEIVER_PURGED = "RECEIVER_PURGED"
     MEMBER_FUNDINGS_DELETED = "MEMBER_FUNDINGS_DELETED"
@@ -651,6 +652,7 @@ class PurgeReceiversJobResponse(CamelModel):
 
 
 class PurgeExpiredJobResponse(CamelModel):
-    """보관 기간 정리 결과."""
+    """보관 기간 정리 결과. 작성 중 펀딩 삭제 건수는 D-14 G1로 추가한 칸(기존 purgedCount는 그대로)."""
 
     purged_count: int
+    deleted_draft_count: int = 0
